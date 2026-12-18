@@ -1,0 +1,106 @@
+   <div id="wcVisual">
+    <div class="mapTools">
+     <div class="mapSwitch" role="group" aria-label="View">
+      <button type="button" id="wcPlanTab" aria-pressed="true">Route map</button>
+      <button type="button" id="wcScopeTab" aria-pressed="false">Radar</button>
+     </div>
+     <span id="wcPlanMode">Illustration</span>
+    </div>
+    <div id="wcPlan">
+     <svg viewBox="0 0 540 276" role="img" aria-labelledby="wcHouseTitle wcHouseDesc">
+      <title id="wcHouseTitle">Downstairs router to first-floor PC</title>
+      <desc id="wcHouseDesc">A possible path from the router up the stairs, across the landing, through the room door and to the PC. Turns and dimensions are illustrative.</desc>
+      <defs>
+       <pattern id="wcDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#4a8292" opacity=".38"/></pattern>
+       <linearGradient id="wcSlab" x2="0" y2="1"><stop stop-color="#38637b"/><stop offset="1" stop-color="#24465b"/></linearGradient>
+       <linearGradient id="wcWall" x2="0" y2="1"><stop stop-color="#122e40"/><stop offset="1" stop-color="#204354"/></linearGradient>
+       <linearGradient id="wcDisplay" x2="1" y2="1"><stop stop-color="#73f5df"/><stop offset="1" stop-color="#4093cc"/></linearGradient>
+       <g id="wcTread" stroke-linejoin="round" stroke-width="1">
+        <path d="M0 0v-10l40-20v10z" fill="#1c3d51" stroke="#4b7185"/>
+        <path d="M0-10l40-20h12L12-10z" fill="#38647a" stroke="#6b94a6"/>
+        <path d="M0 0v-10h12" fill="none" stroke="#92b3bd" stroke-width="1.5"/>
+       </g>
+       <g id="wcPin"><circle r="7" fill="#081d29" stroke="currentColor" stroke-width="2"/><circle r="3" fill="currentColor"/></g>
+      </defs>
+      <rect width="540" height="276" rx="12" fill="#081c29"/>
+      <rect width="540" height="276" rx="12" fill="url(#wcDots)"/>
+      <g stroke-linejoin="round" stroke-linecap="round">
+       <!-- Offset edges suggest depth. The doorway is the only illustrated turn. -->
+       <g stroke="#386175">
+        <path d="M12 240l40-20v-83l-40 20zM52 220v-83h138v83z" fill="url(#wcWall)"/>
+        <path d="M334 100V35h195v65z" fill="url(#wcWall)"/>
+        <path d="M12 240h138l40-20H52zM294 120h195l40-20H334z" fill="url(#wcSlab)" stroke="#7499ab"/>
+        <path d="M12 240h138v9H12zM294 120h195v9H294zM489 120l40-20v9l-40 20z" fill="#19394e"/>
+        <path d="M150 240l144-120v10L150 249z" fill="#244357"/>
+        <path d="M150 240v-10h12v-10h12v-10h12v-10h12v-10h12v-10h12v-10h12v-10h12v-10h12v-10h12v-10h12v-10h12L150 240" fill="#18384c"/>
+       </g>
+       <g stroke="#638da3" stroke-width="2.5">
+        <path d="M190 220v-40l144-120h26m-26 0v40m-48 0v40m-48 0v40" fill="none"/>
+       </g>
+       <g>
+        <use href="#wcTread" x="282" y="130"/><use href="#wcTread" x="270" y="140"/>
+        <use href="#wcTread" x="258" y="150"/><use href="#wcTread" x="246" y="160"/>
+        <use href="#wcTread" x="234" y="170"/><use href="#wcTread" x="222" y="180"/>
+        <use href="#wcTread" x="210" y="190"/><use href="#wcTread" x="198" y="200"/>
+        <use href="#wcTread" x="186" y="210"/><use href="#wcTread" x="174" y="220"/>
+        <use href="#wcTread" x="162" y="230"/><use href="#wcTread" x="150" y="240"/>
+       </g>
+       <!-- Router and cabinet -->
+       <g stroke="#79a0b1" stroke-width="1.3">
+        <path d="M32 198h53v31H32z" fill="#214256"/><path d="M85 198l13-7v31l-13 7z" fill="#152e40"/>
+        <path d="M32 198l13-7h53l-13 7z" fill="#55798b"/>
+        <path d="M32 213h53m-32-8h10m-10 15h10"/>
+        <rect x="44" y="182" width="37" height="12" rx="3" fill="#0e2331" stroke="#abcbd4"/>
+        <path d="M47 182v-13m31 13v-13" stroke="#a2c7d4" stroke-width="2.5"/>
+        <path d="M50 188h2m5 0h2m5 0h2M52 164q10-9 21 0m-17 5q6-6 13 0m-9 5q3-3 5 0" fill="none" stroke="#73f5df" stroke-width="2.5"/>
+       </g>
+       <!-- Open door, desk and display -->
+       <path d="M367 119V49l38-19v70" stroke="#99bdc8" fill="none" stroke-width="4"/>
+       <path d="M405 31l28 8v68l-28-7z" fill="#285e6e" stroke="#80b6bf" stroke-width="1.5"/>
+       <path d="M411 43l16 5v47l-16-4z" stroke="#498192" fill="none"/>
+       <circle cx="427" cy="76" r="2.5" fill="#f2c17d"/>
+       <path d="M451 75v30m53-30v30m12-36v29" stroke="#9ab4c4" stroke-width="4"/>
+       <path d="M445 75l13-7h63l-13 7v4h-63z" fill="#456e83" stroke="#a4c1ca"/>
+       <path d="M479 61v10m-9 0h18" stroke="#a9bec7" stroke-width="3"/>
+       <rect x="457" y="36" width="44" height="28" rx="3" fill="#092332" stroke="#b4d0da" stroke-width="1.6"/>
+       <rect x="460" y="39" width="38" height="21" rx="1" fill="url(#wcDisplay)"/>
+       <path d="M466 46l4 4-4 4m8 0h8" fill="none" stroke="#12415d" stroke-width="2"/>
+       <rect x="505" y="46" width="13" height="24" rx="2" fill="#102933" stroke="#78a2b8"/>
+       <circle cx="511.5" cy="51" r="1.6" fill="#70f7d3"/>
+       <path d="M366 120V49" stroke="#a4c3cd" stroke-width="4"/>
+       <!-- The highlighted line represents a direction, never a measured position. -->
+       <path id="wcTrail" d="M101 230H165Q170 230 176 225L308 115Q314 110 320 110H342Q348 110 355 106L383 92Q390 88 398 91L437 110H465" fill="none" stroke="#071e2d" stroke-width="9"/>
+       <use href="#wcTrail" stroke="currentColor" style="stroke:currentColor;stroke-width:3" class="mapInk"/>
+       <path d="M101 230H165Q170 230 176 225L308 115Q314 110 320 110H342Q348 110 355 106L383 92Q390 88 398 91L437 110H465" class="mapFlow" pathLength="100" fill="none" stroke="#fff" stroke-width="4.5"/>
+       <g class="mapInk">
+        <use href="#wcPin" x="101" y="230"/><use href="#wcPin" x="314" y="110"/><use href="#wcPin" x="388" y="91"/><use href="#wcPin" x="465" y="110"/>
+        <g fill="none" stroke="currentColor" stroke-width="4">
+         <g transform="translate(135 230)"><path class="mapArrow" d="M-5-6L2 0l-7 6"/></g>
+         <g transform="translate(243 169) rotate(-40)"><path class="mapArrow" d="M-5-6L2 0l-7 6"/></g>
+         <g transform="translate(358 104) rotate(-27)"><path class="mapArrow" d="M-5-6L2 0l-7 6"/></g>
+         <g transform="translate(422 103) rotate(26)"><path class="mapArrow" d="M-5-6L2 0l-7 6"/></g>
+        </g>
+       </g>
+      </g>
+      <g font-size="17" font-weight="600" fill="#e1f0f5" text-anchor="middle">
+       <text x="91" y="127">Airtel router</text>
+       <text x="278" y="203">Stairs</text>
+       <text x="274" y="51">Landing</text>
+       <path d="M282 58l20 23" stroke="#729aac"/>
+       <text x="372" y="21">Door</text>
+       <text x="477" y="21">Your PC</text>
+      </g>
+      <g fill="#95bdce" font-size="14" font-weight="700" letter-spacing="1.2">
+       <text x="18" y="268">DOWNSTAIRS</text>
+       <text x="523" y="150" text-anchor="end">FIRST FLOOR · ROOM</text>
+      </g>
+     </svg>
+     <div class="mapTools">
+      <span id="wcMapLabel">Preview route</span>
+      <div class="mapSwitch" role="group" aria-label="Preview route without recording">
+       <button type="button" id="wcToPC" aria-pressed="false">↑ To PC</button>
+       <button type="button" id="wcToRouter" aria-pressed="false">↓ To router</button>
+      </div>
+     </div>
+     <div class="mapFoot">Approximate layout. Turns and positions are illustrative.</div>
+    </div>

@@ -1,0 +1,33 @@
+#walkCompare{margin-top:15px;border-top:1px solid #315153;font-variant-numeric:tabular-nums}
+#wcMode{color:#e6f5f5;font-weight:650}
+#walkCompare .wcLive{display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:center;padding:12px 0;gap:12px}
+#wcNetwork{display:block;font-size:12px;color:#acc7d1}
+#walkCompare .wcReadout{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;border-left:1px solid #365559;padding-left:16px}
+#walkCompare .wcReadout span{color:#bfd2db;font-size:13px}
+#walkCompare .wcReadout b{font-size:16px;color:#90edd7}
+#walkCompare .wcAlt b,.wcTrial{color:#ffd392}
+#walkCompare .wcReadout b.wcActive{background:#72e5cb;color:#062621;border-radius:6px;padding:1px 8px}
+#walkCompare .wcAlt b.wcActive{background:#ffd392;color:#372714}
+#wcDetails{border-radius:10px;background:#0b1d27;border:1px solid #304650;padding:0 14px}
+#wcDetails summary{cursor:pointer;padding:10px 0;font-size:14px;font-weight:650;color:#d8eeef;line-height:1.5}
+#wcLatest{font-size:13px;color:#b3cbd2;font-weight:450;margin-left:16px}
+#wcRows{max-height:253px;overflow:auto}
+#wcRows .wcRow{display:grid;grid-template-columns:1.25fr .8fr 1fr 1.2fr 1.4fr;align-items:center;gap:8px;padding:9px 0;font-size:14px;border-top:1px solid #223945}
+#wcRows .wcLabels{color:#9ab5c0;font-size:12px}
+#wcRows .wcMuted,#wcRows .wcWhy{color:#b2c6cf;font-size:12px}
+#wcRows .wcHit{color:#7ce6cf;font-weight:650}
+#wcRows .wcReplay{font-size:11px;color:#f3c889;margin-left:6px}
+#walkCompare .wcNote{font-size:12px;line-height:1.45;color:#9eb6c0;padding:10px 0;border-top:1px solid #263c46}
+@media(max-width:720px){
+ #walkCompare .wcLive{grid-template-columns:1fr 1fr;gap:8px}
+ #walkCompare .wcMonitor{grid-column:span 2;display:flex;gap:10px;align-items:center;justify-content:space-between}
+ #walkCompare .wcReadout{padding-left:0;display:grid;border:none}
+ #walkCompare .wcReadout.wcAlt{padding-left:10px;border-left:1px solid #365559}
+ #wcLatest{display:block;margin-left:0}
+ #wcDetails{padding:0 9px}
+ #wcRows .wcRow{grid-template-columns:1fr 1fr 1.08fr;gap:4px;font-size:13px}
+ #wcRows .wcRow .wcTime{display:none}
+ #wcRows .wcRow .wcWhy{grid-column:span 3}
+ #wcRows .wcLabels .wcWhy{display:none}
+ #wcRows .wcReplay{display:block;margin-left:0}
+}

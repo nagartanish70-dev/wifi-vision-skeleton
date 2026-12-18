@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict');
+const file=require('node:fs').readFileSync('walk_controls.html','utf8');
+const code=file.slice(file.indexOf(' let preview=null;'),file.indexOf(' function radar('));
+const elements={};
+function el(id){return elements[id]??={dataset:{},setAttribute(k,v){this[k]=v},getAttribute(k){return this[k]}}}
+const write=(id,t)=>el(id).text=t;
+let playing=null,current={running:false},compare=()=>{},performance={now:()=>1000};
+const draw=eval(code+';renderPlan');
+const map=el('wcPlan'),pc=el('wcToPC'),down=el('wcToRouter');
+const run=(ok,priority,direction,guide=false)=>draw({running:guide},ok,priority,guide,['up','down'].includes(direction)&&!guide,direction==='down',false,direction&&{guess:direction});
+run(true,false);pc.onclick();run(true,false);assert.equal(map.dataset.way,'up');
+run(true,true,'unclear');assert.equal(map.dataset.way,'');assert.ok(pc.disabled);
+run(true,true,'down');assert.equal(map.dataset.way,'down');assert.equal(el('wcPlanMode').text,'Wi-Fi estimate');
+run(true,true,'up');assert.equal(map.dataset.way,'up');
+run(false,true,'up');assert.equal(map.dataset.way,'');
+run(true,false,'down',true);assert.equal(map.dataset.way,'down');assert.equal(el('wcPlanMode').text,'Selected route');
+run(true,false);down.onclick();run(true,false);assert.equal(map.dataset.way,'down');
+performance.now=()=>11000;run(true,false);assert.equal(map.dataset.way,'');
+playing={};draw(current,true,false,false,false,false,false,null);assert.equal(el('wcPlanMode').text,'Walk replay');
+console.log('Map state checks passed');

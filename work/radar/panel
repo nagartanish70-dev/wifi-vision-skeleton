@@ -1,0 +1,50 @@
+  <div id="wcBurst" hidden>
+   <div class="scope" aria-hidden="true">
+    <div class="sweep"></div>
+    <svg viewBox="0 0 320 240" fill="none">
+     <g stroke="#477580" stroke-width=".8">
+      <circle cx="160" cy="120" r="105"/><circle cx="160" cy="120" r="78"/>
+      <circle cx="160" cy="120" r="51"/><circle cx="160" cy="120" r="25"/>
+      <path d="M47 120H273 M160 7V233 M86 46L234 194 M86 194L234 46" stroke-dasharray="2 5"/>
+      <circle cx="160" cy="120" r="111" stroke-dasharray="1 7.72" stroke-width="3"/>
+     </g>
+     <g class="wcPath" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M82 185H105V163H127V141H149V120H171V99H193V77H215V55H238"/>
+      <path class="wcTravel" d="M82 185H105V163H127V141H149V120H171V99H193V77H215V55H238" pathLength="100" stroke-width="5" stroke="#f4ffff" stroke-linecap="round"/>
+     </g>
+     <g class="wcSignal">
+      <circle class="wcEcho" cx="160" cy="120" r="25" stroke="currentColor" stroke-width="2"/>
+      <circle cx="160" cy="120" r="9" fill="#0b2330" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="160" cy="120" r="4" fill="currentColor"/>
+     </g>
+     <g class="scopeIcon" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="49" y="180" width="31" height="11" rx="3" fill="#102532"/>
+      <path d="M55 185h1m5 0h1M54 180v-10m21 10v-10M59 172q5-5 11 0m-8 4q2-2 5 0"/>
+      <rect x="240" y="38" width="29" height="19" rx="2" fill="#102532"/>
+      <path d="M254 57v5m-7 0h14"/>
+     </g>
+     <g class="scopeText"><text x="254" y="29" text-anchor="middle">Upstairs PC</text><text x="64" y="211" text-anchor="middle">Downstairs</text></g>
+    </svg>
+   </div>
+   <div>
+    <div class="wcLine"><span id="wcModeTag">STAIR RADAR</span><span id="wcTotal"></span></div>
+    <div id="wcStatus" role="status"></div>
+    <div id="wcHint"></div>
+    <div id="wcLiveRate">
+     <div class="barTrack" aria-hidden="true"><span id="wcBar"></span></div>
+     <div id="wcRate"></div>
+    </div>
+    <div class="wcSummary" id="wcSummary">
+     <div class="wcLine"><span id="wcSummaryName"></span><button type="button" id="wcReplay">Replay on radar</button></div>
+     <div class="wcMetrics">
+      <div><span id="wcDurationTitle">Duration</span><b id="wcDuration"></b></div>
+      <div><span>First rise</span><b id="wcRise"></b></div>
+      <div><span>Wi-Fi burst</span><b id="wcConfirmed"></b></div>
+      <div><span id="wcLeadTitle">Before stop</span><b id="wcLead"></b></div>
+      <div><span>Fresh beacons</span><b id="wcFresh"></b></div>
+      <div><span>Signal gaps</span><b id="wcGaps"></b></div>
+     </div>
+     <div id="wcSource"></div>
+    </div>
+   </div>
+  </div>

@@ -1,0 +1,46 @@
+Stair radar v2  |  18 December 2026  |  Local development replay
+Saved Wi-Fi signals used to choose the rule. These results do not measure future accuracy.
+Guided walks use reported directions, including corrections. Both versions replay the same data.
+The live results in the dashboard are kept separately. Times below use the PC clock.
+
+Guided walk   v1         v2         Estimate after cue    Change rates (%)
+up1           unclear    unclear     19.51 s              [38.9, 26.3, 23.1]
+up2           up         up          19.09 s              [47.5, 23.7, 10.0]
+up3           up         up          20.32 s              [43.6, 21.2, 7.7]
+up4           up         up          18.28 s              [51.3, 30.8, 18.9]
+up5           unclear    unclear     16.87 s              [53.8, 46.2, 29.7]
+up6           up         up          19.54 s              [72.2, 53.8, 38.5]
+up7           unclear    unclear     21.42 s              [51.3, 48.7, 43.6]
+up8           unclear    unclear     18.15 s              [43.6, 51.3, 46.2]
+up9           up         up          18.14 s              [62.5, 36.8, 23.1]
+up10          up         up          17.66 s              [59.0, 39.5, 28.2]
+up11          down       unclear     19.99 s              [41.0, 54.1, 23.7]
+up12          up         up          19.07 s              [56.4, 41.0, 26.3]
+down1         down       down        20.79 s              [53.8, 60.5, 20.5]
+down2         down       down        21.34 s              [40.0, 44.7, 22.5]
+down3         down       down        22.07 s              [42.1, 46.2, 7.9]
+
+Continuous recordings, excluding the guided walks above.
+Timing alone cannot establish whether someone walked past or which way they went.
+The 19:25 and 19:26 bursts align with the reported down and up sequence.
+Signal coverage totals 91.3 minutes, including overlapping guided walks.
+Burst time             v1         v2
+18 Dec 17:30:05        unclear    unclear   
+18 Dec 17:33:32        unclear    unclear   
+18 Dec 17:35:16        up         up        
+18 Dec 17:40:16        down       down      
+18 Dec 17:46:10        down       down      
+18 Dec 17:53:57        down       down      
+18 Dec 18:04:54        unclear    unclear   
+18 Dec 18:12:31        unclear    unclear   
+18 Dec 18:14:13        down       down      
+18 Dec 19:04:18        unclear    unclear   
+18 Dec 19:04:47        unclear    unclear   
+18 Dec 19:20:59        down       down      
+18 Dec 19:23:00        down       down      
+18 Dec 19:25:21        down       down      
+18 Dec 19:26:10        unclear    up        
+
+The new rule checks six two-second intervals within the same 12-second window.
+A strong early peak can survive a partial rebound. A descent requires a quiet finish.
+Fewer than 12 fresh transitions in any interval leaves the direction unclear.

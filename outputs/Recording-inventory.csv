@@ -1,0 +1,49 @@
+Path inside backup,Category,Records,Unit,Use and overlap,Bytes,SHA256
+outputs/WiFi_Vision_Skeleton/wifi-disturbances-replay.csv,Offline RF replay,9,rows,Exclude from live counts,671,939bf5b3db4e53072f83cf1fb41319fd6b6ec0efaece870d3c0d3276b63da351
+outputs/chair-accuracy-1797447093.json,Historical prompts,600,rows across 8 holds,Score trace • same session as matching timestamped retest or live file,31406,70bc2021dcfa2069203b4808b1c41d5395df225a822f229b48e5b19ed2e8ef66
+outputs/chair-accuracy-1797447356.json,Historical prompts,600,rows across 8 holds,Score trace • same session as matching timestamped retest or live file,41107,325762fe2b7d22ad0f5d05670b41229f2f8a7dc1b1c7314e650f0e00b3541bcb
+outputs/chair-accuracy-1797449485.json,Historical prompts,600,rows across 8 holds,Score trace • same session as matching timestamped retest or live file,40842,5c4b904e7f3a400de82114e1c1d170e34249368b856bf86d70bfc74c1b278dac
+outputs/chair-empty-1797448233.json,Empty path,474,rows across 12 blocks,"48 seconds • first 32 reference, final 16 reserved",15127,40a83679a26c435be8a11612fd2046a5e106429520c2f9c5efc1768d9b0a068c
+outputs/chair-latest.json,Chair summary,80,samples,Last five seconds and timeline • same session as 1797449485,9295,f1eac5faf636e59ff623edc755c6fd8add2d6add56dbc6d4c384bca3506c5a3e
+outputs/chair-live-1797449485.json,Chair source,854,rows,High-rate stream for 1797449485 • includes prompt boundaries,78119,dd689af0a5578ed27611a19fdd6d71df6f0f6d1bc2b1e82e3298ea0e72c30fe3
+outputs/chair-pairs-1797449485.json,Derived posture,716,rows across 8 blocks,Eight holds extracted from chair-live • same readings,30452,23464bd3fb949563a9b192f8b5a944e0c998105c82e3f40ebbf2e255a7452fa4
+outputs/chair-pattern-1797447903.json,Chair source,951,rows across 12 blocks,"Twelve high-rate holds • original first six training, current all twelve",41251,1bb7d2226a1a15723c7eec53d9245d25d22531bd31189c4e6dee7266009d5ad2
+outputs/chair-retest-1797446398.json,Chair retest,144,samples,Guided posture data • older sampling rate,9542,90e2476608ea9b7e9c725fa9ca671bfdb7d811831793edff0db8e69faee532a0
+outputs/chair-retest-1797447093.json,Chair retest,80,samples,Guided posture data • older sampling rate,2798,e0280a9c7589fbc53b1c39e606aa69c493ad09f64d8dc8d5031daee30eb37765
+outputs/chair-retest-1797447356.json,Chair retest,80,samples,Guided posture data • older sampling rate,2806,02f8e3c5c88db0ef09308a3bf25f0a0cb74ecfbc9e082c666bad302920b7b810
+outputs/chair-solo-1797448919-sitting.json,Single posture,48,rows,Dashboard predictions and five-second signal medians only,2434,d18048259da0004c6b512dd1031913804c103c184221c876819b9adea0c55a82
+outputs/chair-solo-1797448919-standing.json,Single posture,49,rows,Dashboard predictions and five-second signal medians only,2515,cb1f45285b3b297b61bd2c2143d983760556f932aa1d2616dbd3cddcc515c3e0
+outputs/chair-solo-1797449064-standing.json,Single posture,49,rows,Dashboard predictions and five-second signal medians only,2595,248bb413bad3321964e7221359a5d684e72b92aea61b7a15ae6ac7c4a24ad289
+outputs/chair-test.json,Seated and standing,144,samples,Original 72-second session • mirrored in work and outputs,4522,0ae652084e1302510e1c1182ae0c98ab1e6ee2ba8765d536ea3f2b30eb31402e
+outputs/chair-training.json,Derived posture,2,recordings,Two retests already present individually • do not recount,7158,cd68e396e400e086f144c21c7f3360f9f59ed70a99acfaa0cd121b15442c06dd
+outputs/hand-1797450138.json,Seated hands,890,rows across 15 blocks,"Rest, left and right prompts • original training split stored",29030,b2b4e33d115d8548692f252de80e04d6692de9b0b57751f8563e16abfaeb9930
+outputs/hand-1797450266.json,Seated hands,596,rows across 20 blocks,"Rest, left and right prompts • original training split stored",19787,38293b8b8ec7912816ea8b95014a641c9a7ef6c6a7f4b1ccc9201fb66aaa9c74
+outputs/room-test-new-position.json,Walking,161,samples,Active room calibration • new position,5900,e0147748f5b0932e6d4318c428643d4352e5311f7b4051ad515c79a37598cc10
+outputs/room-trial.json,Walking,149,samples,Earlier position • reconstructed from room-retest,4839,03b41177e8f890fcc0521160096bc653142fcfd05f0c4049425afcd2df3193d6
+outputs/wifi-disturbances.csv,Live RF log,198,rows,Threshold events • no reliable activity labels,19836,f4c84c87ae9fcf4c8ab2597f53fb0c690faf60c403a5594f17ba9dfdf33aa5d8
+work/accuracy.jsonl,Unlabelled,150,rows,Signal or replay history • no independent prompt labels,6194,8deab39004200dbb3a76a5249f8ed9b889d4f17408fddfd14a44ddfd5d87fb7c
+work/before-audit.json,Snapshot,120,history,Room state or cached walk result • exclude as new trial,3101,f15140925b15cf3d70a9dad7d272779c41b1d124710802ef8ecc537245cf1439
+work/before-chair.json,Snapshot,120,history,Room state or cached walk result • exclude as new trial,2737,59ce8d06dec5e39d02381e7ee87d310560cdbb0f152e34b5320527c7d1a3489d
+work/before-silent.json,Snapshot,120,history,Room state or cached walk result • exclude as new trial,2987,fce0587e94ad1412337e45d67b8848c10571725fe2f3f8375eb06d47de63dba2
+work/before-variation.json,Snapshot,120,history,Room state or cached walk result • exclude as new trial,2982,47ad8ba77ead8a89f03f0df7b3100e5dde9f4bf5d01dd04b41530b6b07201aa1
+work/before.txt,Offline replay,12,rows,Simulated joins • exclude from accuracy estimates,616,a879af3f11f55b3c9ff7c4f8b329c5499fba578ac3f9151a91ec37479c59d832
+work/chair-initial.jsonl,Unlabelled,33,rows,Signal or replay history • no independent prompt labels,1361,fbf22d5bc46bbc4b26aec2d49062c07b1ce46cbf46856e1744235b8fd0ee48c8
+work/chair-test.json,Seated and standing,144,samples,Original 72-second session • mirrored in work and outputs,4522,0ae652084e1302510e1c1182ae0c98ab1e6ee2ba8765d536ea3f2b30eb31402e
+work/comparison-movement.json,Short comparison,32,polls,Repeated polls • unverified motion labels,4939,b74d1fff937f7d5fc721f2a5c257088d89f69e37a722a8125f91037535c7eda0
+work/comparison-still.json,Short comparison,25,polls,Repeated polls • unverified motion labels,3875,b7326cc0d9c1675777f7225cff3830487f705dc67caee5e84d39276d8a9e289e
+work/disturbance-investigation-state.json,RF snapshot,240,history,Rolling sensor history • no verified positions,17451,303684ba7580adccbbbbd6026b60cc779549dd4d3113286021790a8942a0a185
+work/fresh-trial-1797444321.jsonl,Walking,162,rows,Fresh check of old drop profile • includes final summary,9324,edafcbd9722266b1dbef2b6147bcbdb01e8c20e43675c08a9472322944ec3724
+work/live-movement-baseline.json,RF snapshot,1,summary,Short summary • also embedded in movement-replay,157,0a549bf2867dd84c7f5c2e83fa82c9e3b0975c3692861df42ed6ffc6e38826cc
+work/managed-rssi-sources.json,Unlabelled,96,entries,Signal or replay history • no independent prompt labels,6702,8ddcce7d1b82773326a801880a75515cec97f7af18e8ef33e69d4afc6ec05b0c
+work/moved-router-1797444756.json,Walking,8,peaks,Earlier moved-router summary • overlap,526,7fd3fa89f880c66428a24baf2989943f3b6b45ba1c1cdf2e66aca8111235bafa
+work/movement-replay.json,Unlabelled,240,history,Signal or replay history • no independent prompt labels,11918,bddbbb3875529dc1fcf9e57ba437fd1dbec5a496d6b2fad84ef7754f1e1c04fd
+work/pre-delay.json,Snapshot,120,history,Room state or cached walk result • exclude as new trial,2993,bb6394063662cf86dfad891359b4eda06564270cfee9992b1a595d7943fdf231
+work/reliability-replay.json,Unlabelled,240,entries,Signal or replay history • no independent prompt labels,11736,d59c0141def0d5b07d877778c82e9e5bfc9ccfffdd6403ce2918acfec857266e
+work/retest.json,Derived walking,149,samples,Same samples as room-trial,4839,03b41177e8f890fcc0521160096bc653142fcfd05f0c4049425afcd2df3193d6
+work/room-before-accuracy.json,Snapshot,120,history,Room state or cached walk result • exclude as new trial,2608,faad7e5b612a3f171d405fc0505190129c3d76725262f69b48e1b69eba1c882a
+work/room-live.jsonl,Walking,132,rows,Stopped early • exclude from estimates,46453,976fab4f650228af3757f63ec6cf2689d5cf1ea42b031b33e96501b5067796a5
+work/room-post.jsonl,Unlabelled,360,rows,After walking • repeated polls,15038,80e39191e932405c60a5a149331ed18875fdf056432440756a9fa7b2be1b4f9c
+work/room-retest.jsonl,Walking,456,rows,Poll source • same run as room-trial,175523,04fe914fe3784c986e4524d71a570c4a5b6b82b6656999c24804cf367ba42fb8
+work/room-rssi-before.json,Unlabelled,240,entries,Signal or replay history • no independent prompt labels,11750,3434810c7a2279e4db4c35bb11705139045b79ac4cb5708ae7e8365932bf24e3
+work/speed.jsonl,Unlabelled,151,rows,Signal or replay history • no independent prompt labels,6238,3851df3cb0d16188375b2f4c6068e4f0a6a28992c976ed458cea1366835687ca
+work/visual-input.json,UI snapshot,2,entries,Dashboard fixture • no additional labels,22656,4e252d441ade879b3b60dd940470fb46da7a1457be29308b51b89545a1c91dce

@@ -1,0 +1,199 @@
+timestamp_utc,sensor,profile,trigger,signal,signal_unit,variation_peak,variation_threshold,shift_peak,shift_threshold
+2026-12-16T16:53:53+00:00,rssi,sensitive,Variation,-24.0,dBm,5.0,4.700000000000003,4.0,5.5
+2026-12-16T16:53:59+00:00,rssi,sensitive,Variation,-58.0,dBm,12.0,4.700000000000003,3.5,5.5
+2026-12-16T16:54:05+00:00,rssi,sensitive,Variation,-30.0,dBm,5.5,4.700000000000003,2.0,5.5
+2026-12-16T16:54:26+00:00,rssi,sensitive,Both,-36.0,dBm,5.0,4.700000000000003,8.5,5.5
+2026-12-16T16:54:39+00:00,rssi,sensitive,Variation,-46.0,dBm,8.0,4.700000000000003,6.0,5.5
+2026-12-16T16:54:58+00:00,rssi,sensitive,Variation,-32.0,dBm,10.0,4.700000000000003,6.0,5.5
+2026-12-16T16:55:04+00:00,rssi,sensitive,Variation,-30.0,dBm,7.0,4.700000000000003,5.0,5.5
+2026-12-16T16:55:19+00:00,rssi,sensitive,Variation,-24.0,dBm,8.5,4.700000000000003,5.0,5.5
+2026-12-16T16:55:28+00:00,rssi,sensitive,Variation,-24.0,dBm,5.0,4.700000000000003,4.0,5.5
+2026-12-16T16:55:36+00:00,rssi,sensitive,Variation,-28.0,dBm,7.5,4.700000000000003,5.5,5.5
+2026-12-16T16:55:41+00:00,rssi,sensitive,Variation,-28.0,dBm,8.0,4.700000000000003,2.0,5.5
+2026-12-16T16:56:01+00:00,rssi,sensitive,Variation,-30.0,dBm,9.0,4.700000000000003,6.0,5.5
+2026-12-16T16:56:23+00:00,rssi,sensitive,Variation,-27.0,dBm,6.5,4.700000000000003,4.5,5.5
+2026-12-16T16:56:53+00:00,rssi,sensitive,Variation,-20.0,dBm,6.0,4.700000000000003,3.0,5.5
+2026-12-16T16:57:26+00:00,rssi,sensitive,Variation,-27.0,dBm,7.5,4.700000000000003,5.5,5.5
+2026-12-16T16:57:46+00:00,rssi,sensitive,Variation,-27.0,dBm,5.5,4.700000000000003,1.5,5.5
+2026-12-16T16:58:17+00:00,rssi,sensitive,Variation,-30.0,dBm,7.0,4.700000000000003,4.0,5.5
+2026-12-16T16:59:54+00:00,rssi/average,sensitive,Variation,-29.0,dBm,4.0,3.5,3.5,4.0
+2026-12-16T17:00:02+00:00,rssi/average,sensitive,Sustained shift,-36.0,dBm,5.0,3.5,5.0,4.0
+2026-12-16T17:00:07+00:00,rssi/average,sensitive,Variation,-28.0,dBm,4.5,3.5,2.5,4.0
+2026-12-16T17:00:44+00:00,rssi/average,sensitive,Variation,-23.0,dBm,6.0,3.5,4.0,4.0
+2026-12-16T17:00:55+00:00,rssi/average,sensitive,Variation,-24.0,dBm,6.5,3.5,6.0,4.0
+2026-12-16T17:01:06+00:00,rssi/average,sensitive,Variation,-31.0,dBm,5.5,3.5,6.0,4.0
+2026-12-16T17:04:37+00:00,rssi/average,sensitive,Variation,-24.0,dBm,3.0,2.25,2.5000000000000004,2.299999999999999
+2026-12-16T17:05:06+00:00,rssi/average,sensitive,Variation,-28.0,dBm,4.5,2.25,1.5,2.299999999999999
+2026-12-16T17:05:11+00:00,rssi/average,sensitive,Variation,-26.0,dBm,4.0,2.25,2.0,2.299999999999999
+2026-12-16T17:05:53+00:00,rssi/average,sensitive,Variation,-29.0,dBm,3.5,2.25,3.5,2.299999999999999
+2026-12-16T17:06:08+00:00,rssi/average,sensitive,Variation,-27.0,dBm,4.0,2.25,3.0,2.299999999999999
+2026-12-16T17:06:57+00:00,rssi/average,sensitive,Variation,-28.0,dBm,4.0,2.25,2.5000000000000004,2.299999999999999
+2026-12-16T17:07:28+00:00,rssi/average,sensitive,Sustained shift,-26.0,dBm,2.0,2.25,3.0,2.299999999999999
+2026-12-16T17:08:04+00:00,rssi/average,sensitive,Sustained shift,-29.0,dBm,2.0,2.25,3.0,2.299999999999999
+2026-12-16T17:08:24+00:00,rssi/average,sensitive,Variation,-30.0,dBm,3.0,2.25,3.5,2.299999999999999
+2026-12-16T17:08:44+00:00,rssi/average,sensitive,Variation,-25.0,dBm,2.5,2.25,1.5,2.299999999999999
+2026-12-16T17:08:53+00:00,rssi/average,sensitive,Variation,-24.0,dBm,4.0,2.25,4.0,2.299999999999999
+2026-12-16T17:09:08+00:00,rssi/average,sensitive,Sustained shift,-26.0,dBm,3.0,2.25,3.0,2.299999999999999
+2026-12-16T17:09:30+00:00,rssi/average,sensitive,Variation,-31.0,dBm,6.5,2.25,4.5,2.299999999999999
+2026-12-16T17:09:54+00:00,rssi/average,sensitive,Sustained shift,-32.0,dBm,3.0,2.25,4.0,2.299999999999999
+2026-12-16T17:10:16+00:00,rssi/average,sensitive,Both,-29.0,dBm,3.5,2.25,4.0,2.299999999999999
+2026-12-16T17:10:31+00:00,rssi/average,sensitive,Variation,-22.0,dBm,3.5,2.25,3.0,2.299999999999999
+2026-12-16T17:10:36+00:00,rssi/average,sensitive,Variation,-27.0,dBm,3.0,2.25,4.5,2.299999999999999
+2026-12-16T17:10:52+00:00,rssi/average,sensitive,Variation,-24.0,dBm,3.0,2.25,3.0,2.299999999999999
+2026-12-16T17:10:59+00:00,rssi/average,sensitive,Variation,-28.0,dBm,3.0,2.25,2.5000000000000004,2.299999999999999
+2026-12-16T17:11:04+00:00,rssi/average,sensitive,Variation,-24.0,dBm,5.5,2.25,4.5,2.299999999999999
+2026-12-16T17:11:18+00:00,rssi/average,sensitive,Variation,-28.0,dBm,4.5,2.25,4.5,2.299999999999999
+2026-12-16T17:11:28+00:00,rssi/average,sensitive,Sustained shift,-29.0,dBm,3.0,2.25,3.5,2.299999999999999
+2026-12-16T17:11:36+00:00,rssi/average,sensitive,Variation,-23.0,dBm,3.5,2.25,3.5,2.299999999999999
+2026-12-16T17:11:44+00:00,rssi/average,sensitive,Variation,-23.0,dBm,3.5,2.25,3.0,2.299999999999999
+2026-12-16T17:11:56+00:00,rssi/average,sensitive,Variation,-24.0,dBm,4.5,2.25,3.5,2.299999999999999
+2026-12-16T17:12:02+00:00,rssi/average,sensitive,Sustained shift,-30.0,dBm,2.0,2.25,3.0,2.299999999999999
+2026-12-16T17:13:23+00:00,rssi/average,sensitive,Sustained shift,-25.0,dBm,2.5,2.25,4.0,2.299999999999999
+2026-12-16T17:13:28+00:00,rssi/average,sensitive,Sustained shift,-28.0,dBm,3.0,2.25,2.5000000000000004,2.299999999999999
+2026-12-16T17:13:35+00:00,rssi/average,sensitive,Variation,-27.0,dBm,3.0,2.25,1.5,2.299999999999999
+2026-12-16T17:13:46+00:00,rssi/average,sensitive,Variation,-24.0,dBm,2.5,2.25,2.5000000000000004,2.299999999999999
+2026-12-16T17:13:51+00:00,rssi/average,sensitive,Variation,-27.0,dBm,3.0,2.25,2.0,2.299999999999999
+2026-12-16T17:14:45+00:00,rssi/average,sensitive,Variation,-29.0,dBm,3.5,2.25,3.0,2.299999999999999
+2026-12-16T17:16:54+00:00,rssi/average,sensitive,Variation,-28.0,dBm,3.0,2.25,2.0,2.299999999999999
+2026-12-16T17:17:06+00:00,rssi/average,sensitive,Sustained shift,-28.0,dBm,2.5,2.25,3.0,2.299999999999999
+2026-12-16T17:17:31+00:00,rssi/average,sensitive,Variation,-31.0,dBm,3.5,2.25,3.0,2.299999999999999
+2026-12-16T17:17:42+00:00,rssi/average,sensitive,Sustained shift,-28.0,dBm,3.0,2.25,3.5,2.299999999999999
+2026-12-16T17:18:14+00:00,rssi/average,sensitive,Variation,-25.0,dBm,4.0,2.25,4.0,2.299999999999999
+2026-12-16T17:18:25+00:00,rssi/average,sensitive,Sustained shift,-30.0,dBm,3.0,2.25,3.5,2.299999999999999
+2026-12-16T17:19:17+00:00,rssi/average,sensitive,Sustained shift,-29.0,dBm,2.0,2.25,3.0,2.299999999999999
+2026-12-16T17:19:49+00:00,rssi/average,sensitive,Variation,-28.0,dBm,3.0,2.25,2.5000000000000004,2.299999999999999
+2026-12-16T17:20:08+00:00,rssi/average,sensitive,Variation,-29.0,dBm,3.5,2.25,3.5,2.299999999999999
+2026-12-16T17:21:09+00:00,rssi/average,sensitive,Sustained shift,-24.0,dBm,3.0,2.25,3.0,2.299999999999999
+2026-12-16T17:21:31+00:00,rssi/average,sensitive,Variation,-28.0,dBm,5.0,2.25,4.5,2.299999999999999
+2026-12-16T17:22:21+00:00,rssi/average,sensitive,Variation,-27.0,dBm,4.5,2.25,3.5,2.299999999999999
+2026-12-16T17:22:36+00:00,rssi/average,sensitive,Variation,-28.0,dBm,3.5,2.25,3.5,2.299999999999999
+2026-12-16T17:23:41+00:00,rssi/average,sensitive,Variation,-24.0,dBm,4.0,2.25,4.0,2.299999999999999
+2026-12-16T17:23:59+00:00,rssi/average,sensitive,Sustained shift,-33.0,dBm,3.5,2.25,4.0,2.299999999999999
+2026-12-16T17:24:11+00:00,rssi/average,sensitive,Variation,-35.0,dBm,3.5,2.25,1.0,2.299999999999999
+2026-12-16T17:25:22+00:00,rssi/average,sensitive,Variation,-20.0,dBm,7.5,2.25,6.5,2.299999999999999
+2026-12-16T17:27:25+00:00,rssi/average,sensitive,Variation,-25.0,dBm,3.5,2.25,2.5000000000000004,2.299999999999999
+2026-12-16T17:27:34+00:00,rssi/average,sensitive,Variation,-23.0,dBm,4.0,2.25,4.0,2.299999999999999
+2026-12-16T17:27:45+00:00,rssi/average,sensitive,Sustained shift,-28.0,dBm,3.0,2.25,3.0,2.299999999999999
+2026-12-16T17:27:56+00:00,rssi/average,sensitive,Variation,-24.0,dBm,4.0,2.25,4.0,2.299999999999999
+2026-12-16T17:28:02+00:00,rssi/average,sensitive,Variation,-23.0,dBm,3.5,2.25,2.0,2.299999999999999
+2026-12-16T17:28:18+00:00,rssi/average,sensitive,Variation,-24.0,dBm,3.5,2.25,2.5000000000000004,2.299999999999999
+2026-12-16T17:28:36+00:00,rssi/average,sensitive,Variation,-28.0,dBm,4.0,2.25,4.0,2.299999999999999
+2026-12-16T17:30:37+00:00,rssi/average,sensitive,Variation,-25.0,dBm,3.0,2.25,1.5,2.299999999999999
+2026-12-16T17:30:50+00:00,rssi/average,sensitive,Variation,-29.0,dBm,3.0,2.25,2.0,2.299999999999999
+2026-12-16T17:31:02+00:00,rssi/average,sensitive,Sustained shift,-25.0,dBm,3.0,2.25,3.5,2.299999999999999
+2026-12-16T17:31:12+00:00,rssi/average,sensitive,Variation,-28.0,dBm,4.0,2.25,3.5,2.299999999999999
+2026-12-16T17:31:55+00:00,rssi/average,sensitive,Variation,-25.0,dBm,3.0,2.25,1.5,2.299999999999999
+2026-12-16T17:32:02+00:00,rssi/average,sensitive,Variation,-25.0,dBm,2.5,2.25,2.0,2.299999999999999
+2026-12-16T17:32:09+00:00,rssi/average,sensitive,Sustained shift,-29.0,dBm,2.5,2.25,3.5,2.299999999999999
+2026-12-16T17:32:14+00:00,rssi/average,sensitive,Sustained shift,-25.0,dBm,3.0,2.25,3.5,2.299999999999999
+2026-12-16T17:32:25+00:00,rssi/average,sensitive,Variation,-26.0,dBm,2.5,2.25,1.0,2.299999999999999
+2026-12-16T17:32:33+00:00,rssi/average,sensitive,Variation,-26.0,dBm,3.5,2.25,3.0,2.299999999999999
+2026-12-16T17:32:45+00:00,rssi/average,sensitive,Variation,-29.0,dBm,4.5,2.25,3.5,2.299999999999999
+2026-12-16T17:34:00+00:00,rssi/average,sensitive,Variation,-21.0,dBm,4.0,2.25,1.5,2.299999999999999
+2026-12-16T17:34:11+00:00,rssi/average,sensitive,Variation,-22.0,dBm,2.5,2.25,1.5,2.299999999999999
+2026-12-16T17:35:28+00:00,rssi/average,sensitive,Sustained shift,-21.0,dBm,3.0,2.25,4.0,2.299999999999999
+2026-12-16T17:35:38+00:00,rssi/average,sensitive,Variation,-24.0,dBm,3.5,2.25,2.0,2.299999999999999
+2026-12-16T17:35:54+00:00,rssi/average,sensitive,Variation,-26.0,dBm,4.0,2.25,0.5,2.299999999999999
+2026-12-16T17:36:31+00:00,rssi/average,sensitive,Variation,-26.0,dBm,4.0,2.25,3.0,2.299999999999999
+2026-12-16T17:36:38+00:00,rssi/average,sensitive,Sustained shift,-22.0,dBm,3.0,2.25,3.0,2.299999999999999
+2026-12-16T17:36:42+00:00,rssi/average,sensitive,Variation,-24.0,dBm,4.5,2.25,3.5,2.299999999999999
+2026-12-16T17:36:59+00:00,rssi/average,sensitive,Variation,-25.0,dBm,3.5,2.25,4.0,2.299999999999999
+2026-12-16T17:37:06+00:00,rssi/average,sensitive,Variation,-25.0,dBm,4.0,2.25,1.5,2.299999999999999
+2026-12-16T17:37:10+00:00,rssi/average,sensitive,Variation,-25.0,dBm,3.5,2.25,2.0,2.299999999999999
+2026-12-16T17:37:15+00:00,rssi/average,sensitive,Variation,-24.0,dBm,3.0,2.25,3.0,2.299999999999999
+2026-12-16T17:37:27+00:00,rssi/average,sensitive,Sustained shift,-27.0,dBm,2.0,2.25,3.0,2.299999999999999
+2026-12-16T17:37:42+00:00,rssi/average,sensitive,Variation,-25.0,dBm,5.0,2.25,4.5,2.299999999999999
+2026-12-16T17:37:54+00:00,rssi/average,sensitive,Variation,-27.0,dBm,2.5,2.25,0.5,2.299999999999999
+2026-12-16T17:38:02+00:00,rssi/average,sensitive,Variation,-30.0,dBm,3.5,2.25,3.5,2.299999999999999
+2026-12-16T17:38:14+00:00,rssi/average,sensitive,Sustained shift,-26.0,dBm,2.5,2.25,4.0,2.299999999999999
+2026-12-16T17:38:27+00:00,rssi/average,sensitive,Variation,-30.0,dBm,4.5,2.25,6.0,2.299999999999999
+2026-12-16T17:38:41+00:00,rssi/average,sensitive,Variation,-26.0,dBm,5.0,2.25,5.5,2.299999999999999
+2026-12-16T17:38:59+00:00,rssi/average,sensitive,Sustained shift,-24.0,dBm,2.5,2.25,3.0,2.299999999999999
+2026-12-16T17:39:12+00:00,rssi/average,sensitive,Variation,-20.0,dBm,4.0,2.25,4.0,2.299999999999999
+2026-12-16T17:39:19+00:00,rssi/average,sensitive,Sustained shift,-24.0,dBm,2.5,2.25,3.5,2.299999999999999
+2026-12-16T17:39:34+00:00,rssi/average,sensitive,Sustained shift,-20.0,dBm,2.0,2.25,3.0,2.299999999999999
+2026-12-16T17:39:45+00:00,rssi/average,sensitive,Sustained shift,-24.0,dBm,3.0,2.25,4.0,2.299999999999999
+2026-12-16T17:39:56+00:00,rssi/average,sensitive,Sustained shift,-20.0,dBm,1.5,2.25,3.0,2.299999999999999
+2026-12-16T17:40:01+00:00,rssi/average,sensitive,Sustained shift,-24.0,dBm,2.0,2.25,3.0,2.299999999999999
+2026-12-16T17:40:49+00:00,rssi/average,sensitive,Variation,-20.0,dBm,3.5,2.25,3.5,2.299999999999999
+2026-12-16T17:41:15+00:00,rssi/average,sensitive,Variation,-20.0,dBm,3.5,2.25,3.0,2.299999999999999
+2026-12-16T17:41:41+00:00,rssi/average,sensitive,Sustained shift,-21.0,dBm,2.5,2.25,3.0,2.299999999999999
+2026-12-16T17:42:39+00:00,rssi/average,sensitive,Variation,-28.0,dBm,3.5,2.25,3.0,2.299999999999999
+2026-12-16T17:42:44+00:00,rssi/average,sensitive,Sustained shift,-23.0,dBm,3.0,2.25,4.0,2.299999999999999
+2026-12-16T17:42:48+00:00,rssi/average,sensitive,Sustained shift,-26.0,dBm,2.0,2.25,3.0,2.299999999999999
+2026-12-16T17:43:34+00:00,rssi/average,sensitive,Variation,-26.0,dBm,6.0,2.25,5.5,2.299999999999999
+2026-12-16T17:44:18+00:00,rssi/average,sensitive,Sustained shift,-25.0,dBm,2.5,2.25,4.0,2.299999999999999
+2026-12-16T17:44:42+00:00,rssi/average,sensitive,Sustained shift,-22.0,dBm,2.5,2.25,3.0,2.299999999999999
+2026-12-16T17:44:58+00:00,rssi/average,sensitive,Sustained shift,-24.0,dBm,2.5,2.25,3.0,2.299999999999999
+2026-12-16T17:45:05+00:00,rssi/average,sensitive,Variation,-22.0,dBm,2.5,2.25,2.5000000000000004,2.299999999999999
+2026-12-16T17:45:52+00:00,rssi/average,sensitive,Variation,-20.0,dBm,3.5,2.25,3.5,2.299999999999999
+2026-12-16T17:46:05+00:00,rssi/average,sensitive,Sustained shift,-20.0,dBm,2.5,2.25,3.0,2.299999999999999
+2026-12-16T17:46:21+00:00,rssi/average,sensitive,Sustained shift,-24.0,dBm,4.0,2.25,4.0,2.299999999999999
+2026-12-16T17:46:35+00:00,rssi/average,sensitive,Sustained shift,-20.0,dBm,3.0,2.25,4.0,2.299999999999999
+2026-12-16T17:46:42+00:00,rssi/average,sensitive,Sustained shift,-23.0,dBm,2.0,2.25,3.0,2.299999999999999
+2026-12-16T17:47:37+00:00,rssi/average,sensitive,Sustained shift,-20.0,dBm,3.0,2.25,3.0,2.299999999999999
+2026-12-16T17:48:03+00:00,rssi/average,sensitive,Sustained shift,-20.0,dBm,2.5,2.25,4.0,2.299999999999999
+2026-12-16T17:48:26+00:00,rssi/average,sensitive,Sustained shift,-24.0,dBm,2.25,2.25,3.0,2.299999999999999
+2026-12-16T17:49:01+00:00,rssi/average,sensitive,Variation,-25.0,dBm,3.0,2.25,2.5000000000000004,2.299999999999999
+2026-12-16T17:49:14+00:00,rssi/average,sensitive,Variation,-27.0,dBm,3.5,2.25,2.5000000000000004,2.299999999999999
+2026-12-16T17:49:21+00:00,rssi/average,sensitive,Variation,-24.0,dBm,5.5,2.25,2.5000000000000004,2.299999999999999
+2026-12-16T17:49:54+00:00,rssi/average,sensitive,Variation,-29.0,dBm,3.0,2.25,3.5,2.299999999999999
+2026-12-16T17:50:08+00:00,rssi/average,sensitive,Sustained shift,-23.0,dBm,3.0,2.25,3.0,2.299999999999999
+2026-12-16T17:50:49+00:00,rssi/average,sensitive,Sustained shift,-20.0,dBm,2.5,2.25,3.0,2.299999999999999
+2026-12-16T17:51:00+00:00,rssi/average,sensitive,Sustained shift,-22.0,dBm,2.5,2.25,3.0,2.299999999999999
+2026-12-16T17:51:13+00:00,rssi/average,sensitive,Variation,-20.0,dBm,6.0,2.25,3.5,2.299999999999999
+2026-12-16T17:51:33+00:00,rssi/average,sensitive,Variation,-27.0,dBm,3.5,2.25,4.0,2.299999999999999
+2026-12-16T17:51:39+00:00,rssi/average,sensitive,Variation,-20.0,dBm,2.5,2.25,2.5000000000000004,2.299999999999999
+2026-12-16T17:51:50+00:00,rssi/average,sensitive,Sustained shift,-20.0,dBm,2.5,2.25,3.0,2.299999999999999
+2026-12-16T17:53:17+00:00,rssi/average,sensitive,Sustained shift,-22.0,dBm,2.0,2.25,3.0,2.299999999999999
+2026-12-16T17:58:36+00:00,rssi/average,sensitive,Variation,-21.0,dBm,3.5,2.25,1.5,2.799999999999999
+2026-12-16T17:58:47+00:00,rssi/average,sensitive,Variation,-22.0,dBm,4.5,2.25,2.0,2.799999999999999
+2026-12-16T17:59:04+00:00,rssi/average,sensitive,Variation,-21.0,dBm,3.5,2.25,1.0,2.799999999999999
+2026-12-16T17:59:21+00:00,rssi/average,sensitive,Variation,-22.0,dBm,3.0,2.25,1.0,2.799999999999999
+2026-12-16T17:59:48+00:00,rssi/average,sensitive,Variation,-23.0,dBm,2.5,2.25,2.5,2.799999999999999
+2026-12-16T18:01:01+00:00,rssi/average,sensitive,Variation,-24.0,dBm,2.5,2.25,2.0,2.799999999999999
+2026-12-16T18:02:07+00:00,rssi/average,sensitive,Variation,-26.0,dBm,3.5,2.25,3.5,2.799999999999999
+2026-12-16T18:02:23+00:00,rssi/average,sensitive,Variation,-20.0,dBm,4.0,2.25,2.0,2.799999999999999
+2026-12-16T18:02:40+00:00,rssi/average,sensitive,Variation,-25.0,dBm,3.5,2.25,1.5,2.799999999999999
+2026-12-16T18:22:06+00:00,rssi/average,sensitive,Variation,-55.0,dBm,4.0,2.0,3.5,1.0
+2026-12-16T18:22:23+00:00,rssi/average,sensitive,Variation,-44.0,dBm,2.5,2.0,1.0,1.0
+2026-12-16T18:22:52+00:00,rssi/average,sensitive,Variation,-44.0,dBm,4.0,2.0,2.5,1.0
+2026-12-16T18:22:59+00:00,rssi/average,sensitive,Sustained shift,-44.0,dBm,2.5,2.0,2.0,1.0
+2026-12-16T18:23:19+00:00,rssi/average,sensitive,Sustained shift,-44.0,dBm,1.5,2.0,1.5,1.0
+2026-12-16T18:23:28+00:00,rssi/average,sensitive,Sustained shift,-44.0,dBm,2.5,2.0,2.0,1.0
+2026-12-16T18:23:32+00:00,rssi/average,sensitive,Sustained shift,-43.0,dBm,1.0,2.0,2.0,1.0
+2026-12-16T18:23:36+00:00,rssi/average,sensitive,Sustained shift,-44.0,dBm,1.5,2.0,1.5,1.0
+2026-12-16T18:24:07+00:00,rssi/average,sensitive,Sustained shift,-47.0,dBm,1.25,2.0,2.0,1.0
+2026-12-16T18:24:12+00:00,rssi/average,sensitive,Sustained shift,-44.0,dBm,2.0,2.0,2.5,1.0
+2026-12-16T18:24:19+00:00,rssi/average,sensitive,Variation,-45.0,dBm,3.0,2.0,2.0,1.0
+2026-12-16T18:24:40+00:00,rssi/average,sensitive,Sustained shift,-47.0,dBm,1.5,2.0,2.0,1.0
+2026-12-16T18:25:05+00:00,rssi/average,sensitive,Variation,-55.0,dBm,5.5,2.0,5.5,1.0
+2026-12-16T18:25:24+00:00,rssi/average,sensitive,Variation,-45.0,dBm,3.5,2.0,2.0,1.0
+2026-12-16T18:25:33+00:00,rssi/average,sensitive,Sustained shift,-42.0,dBm,1.5,2.0,2.0,1.0
+2026-12-16T18:25:39+00:00,rssi/average,sensitive,Variation,-44.0,dBm,3.0,2.0,1.5,1.0
+2026-12-16T18:25:47+00:00,rssi/average,sensitive,Sustained shift,-45.0,dBm,1.5,2.0,2.0,1.0
+2026-12-16T18:25:50+00:00,rssi/average,sensitive,Sustained shift,-44.0,dBm,3.0,2.0,2.0,1.0
+2026-12-16T18:25:57+00:00,rssi/average,sensitive,Sustained shift,-42.0,dBm,2.0,2.0,2.5,1.0
+2026-12-16T18:26:20+00:00,rssi/average,sensitive,Variation,-43.0,dBm,3.0,2.0,3.0,1.0
+2026-12-16T18:26:27+00:00,rssi/average,sensitive,Variation,-42.0,dBm,3.0,2.0,2.0,1.0
+2026-12-16T18:26:56+00:00,rssi/average,sensitive,Sustained shift,-40.0,dBm,2.5,2.0,2.5,1.0
+2026-12-16T18:27:31+00:00,rssi/average,sensitive,Variation,-42.0,dBm,2.5,2.0,1.5,1.0
+2026-12-16T18:27:46+00:00,rssi/average,sensitive,Variation,-50.0,dBm,5.0,2.0,4.5,1.0
+2026-12-16T18:28:03+00:00,rssi/average,sensitive,Sustained shift,-43.0,dBm,2.0,2.0,3.0,1.0
+2026-12-16T18:28:08+00:00,rssi/average,sensitive,Sustained shift,-45.0,dBm,2.5,2.0,3.0,1.0
+2026-12-16T18:28:13+00:00,rssi/average,sensitive,Variation,-40.0,dBm,4.5,2.0,3.5,1.0
+2026-12-16T18:28:24+00:00,rssi/average,sensitive,Variation,-43.0,dBm,4.0,2.0,3.0,1.0
+2026-12-16T18:28:42+00:00,rssi/average,sensitive,Variation,-52.0,dBm,3.5,2.0,2.0,1.0
+2026-12-16T18:28:49+00:00,rssi/average,sensitive,Variation,-49.0,dBm,4.0,2.0,3.5,1.0
+2026-12-16T18:28:54+00:00,rssi/average,sensitive,Variation,-52.0,dBm,3.0,2.0,3.0,1.0
+2026-12-16T18:29:01+00:00,rssi/average,sensitive,Sustained shift,-52.0,dBm,2.5,2.0,2.5,1.0
+2026-12-16T18:29:05+00:00,rssi/average,sensitive,Variation,-57.0,dBm,4.5,2.0,3.0,1.0
+2026-12-16T18:29:18+00:00,rssi/average,sensitive,Sustained shift,-52.0,dBm,2.5,2.0,2.5,1.0
+2026-12-16T18:29:27+00:00,rssi/average,sensitive,Variation,-46.0,dBm,5.0,2.0,1.5,1.0
+2026-12-16T18:29:58+00:00,rssi/average,sensitive,Sustained shift,-48.0,dBm,2.0,2.0,1.5,1.0
+2026-12-16T18:30:02+00:00,rssi/average,sensitive,Sustained shift,-52.0,dBm,4.0,2.0,2.5,1.0
+2026-12-16T18:30:59+00:00,rssi/average,sensitive,Variation,-47.0,dBm,2.5,2.0,1.5,1.0
+2026-12-16T18:31:11+00:00,rssi/average,sensitive,Sustained shift,-45.0,dBm,2.0,2.0,2.0,1.0
+2026-12-16T18:31:24+00:00,rssi/average,sensitive,Both,-48.0,dBm,5.5,2.0,2.0,1.0
+2026-12-16T18:31:54+00:00,rssi/average,sensitive,Variation,-50.0,dBm,4.0,2.0,3.5,1.0
+2026-12-16T18:32:12+00:00,rssi/average,sensitive,Sustained shift,-48.0,dBm,2.0,2.0,2.0,1.0

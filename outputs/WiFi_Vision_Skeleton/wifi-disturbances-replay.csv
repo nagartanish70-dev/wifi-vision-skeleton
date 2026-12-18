@@ -1,0 +1,10 @@
+seconds_into_retained_trace,sensor,profile,trigger,signal,signal_unit,variation_peak,variation_threshold,shift_peak,shift_threshold
+3.0,rssi,sensitive,Variation,-48.0,dBm,10.0,2.5,0.0,2.5
+16.503,rssi,sensitive,Variation,-36.0,dBm,4.0,2.5,4.0,2.5
+24.505,rssi,sensitive,Variation,-32.0,dBm,11.0,2.5,6.0,2.5
+47.011,rssi,sensitive,Variation,-32.0,dBm,15.0,2.5,13.0,2.5
+64.014,rssi,sensitive,Variation,-32.0,dBm,6.0,2.5,0.0,2.5
+78.017,rssi,sensitive,Sustained shift,-32.0,dBm,4.0,2.5,4.0,2.5
+81.518,rssi,sensitive,Variation,-32.0,dBm,4.0,2.5,2.0,2.5
+91.52,rssi,sensitive,Variation,-36.0,dBm,4.0,2.5,4.0,2.5
+103.523,rssi,sensitive,Variation,-29.0,dBm,5.0,2.5,2.5,2.5

@@ -1,0 +1,30 @@
+Stair direction check, 18 December 2026 · Local time in India
+
+The walker reported a descent followed by an ascent. Both files have a downstairs label.
+The two bursts were detected live. The signal estimate gave the correct direction on one of the two walks.
+The application scored both as correct against the stored labels. Original files are unchanged.
+
+Test 1 · 19:05:38
+File  guided-descent-1797600977727436030.json
+SHA256  630dc7a6107739e27322756953b9bbf963218261747cbdc9bcec4e3eaa6b9f5d
+Reported direction  down
+Saved label  down
+Live Wi-Fi estimate  down at 21.34 s
+Direction correct  True
+Signal burst  19.9 s after the cue
+Beacon change rates  [40.0, 44.7, 22.5] percent
+Fresh readings  235   Gaps  0
+
+Test 2 · 19:06:21
+File  guided-descent-1797601019954748893.json
+SHA256  8b3d759589adb4d83fcd4cac35a68437c48760097f608f25c475dbdb1cd9b401
+Reported direction  up
+Saved label  down
+Live Wi-Fi estimate  down at 19.99 s
+Direction correct  False
+Signal burst  17.4 s after the cue
+Beacon change rates  [41.0, 54.1, 23.7] percent
+Fresh readings  228   Gaps  0
+
+Replaying the continuous signal without button labels gave the same two estimates.
+Keep the second walk with upstairs examples when evaluating direction.

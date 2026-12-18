@@ -1,0 +1,383 @@
+<style>
+#walkPanel{margin:14px 0;padding:18px 20px;border:1px solid #34645e;background:linear-gradient(105deg,#0e2d30,#111e2c);border-radius:16px;color:#edf9fb}
+#walkPanel[hidden],#walkPanel [hidden]{display:none!important}
+#walkPanel .walkRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+#walkPanel .walkHead{font-size:11px;color:#78dec9;font-weight:750;letter-spacing:1.6px}
+#walkPanel strong{display:block;font-size:clamp(21px,3vw,30px);line-height:1.3;margin:5px 0;font-variant-numeric:tabular-nums}
+#walkPanel small,#walkPanel label{color:#bdd2dc;font-size:14px;line-height:1.5}
+#walkPanel button{font:700 16px system-ui;min-width:166px;width:auto;min-height:50px;padding:12px 20px;border:none;border-radius:10px;color:#092729;background:#75ead0;cursor:pointer}
+#walkPanel #pcCheck{background:#183741;border:1px solid #558484;color:#d3f9f6}
+#walkPanel .testButtons{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){#walkPanel .testButtons{width:100%}}
+#walkPanel button:disabled{opacity:.55}
+#walkPanel button.stop{background:#ffbf85;color:#301b0c}
+#walkPanel input{width:17px;height:17px;vertical-align:middle;accent-color:#75ead0}
+#walkPanel label{display:block;margin-top:9px}
+#walkResult{border-top:1px solid #315153;padding-top:10px;margin-top:12px;color:#9adfcf;font-size:14px}
+#walkError{color:#ffd393}
+@media(max-width:600px){#walkPanel button{width:100%}#walkPanel{padding:14px}}
+#walkCompare{margin-top:15px;border-top:1px solid #315153;font-variant-numeric:tabular-nums}
+#wcMode{color:#e6f5f5;font-weight:650}
+#walkCompare .wcLive{display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:center;padding:12px 0;gap:12px}
+#wcNetwork{display:block;font-size:12px;color:#acc7d1}
+#walkCompare .wcReadout{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;border-left:1px solid #365559;padding-left:16px}
+#walkCompare .wcReadout span{color:#bfd2db;font-size:13px}
+#walkCompare .wcReadout b{font-size:16px;color:#90edd7}
+#walkCompare .wcAlt b,.wcTrial{color:#ffd392}
+#walkCompare .wcReadout b.wcActive{background:#72e5cb;color:#062621;border-radius:6px;padding:1px 8px}
+#walkCompare .wcAlt b.wcActive{background:#ffd392;color:#372714}
+#wcDetails{border-radius:10px;background:#0b1d27;border:1px solid #304650;padding:0 14px}
+#wcDetails summary{cursor:pointer;padding:10px 0;font-size:14px;font-weight:650;color:#d8eeef;line-height:1.5}
+#wcLatest{font-size:13px;color:#b3cbd2;font-weight:450;margin-left:16px}
+#wcRows{max-height:253px;overflow:auto}
+#wcRows .wcRow{display:grid;grid-template-columns:1.25fr 1fr 1.2fr 1fr 1.4fr;align-items:center;gap:8px;padding:9px 0;font-size:14px;border-top:1px solid #223945}
+#wcRows .wcLabels{color:#9ab5c0;font-size:12px}
+#wcRows .wcMuted,#wcRows .wcWhy{color:#b2c6cf;font-size:12px}
+#wcRows .wcHit{color:#7ce6cf;font-weight:650}
+#wcRows .wcReplay{font-size:11px;color:#f3c889;margin-left:6px}
+#walkCompare .wcNote{font-size:12px;line-height:1.45;color:#9eb6c0;padding:10px 0;border-top:1px solid #263c46}
+#wcBurst{--signal:#74e5d0;display:grid;grid-template-columns:minmax(236px,32%) 1fr;gap:clamp(12px,2.4vw,32px);align-items:center;margin:14px 0;padding:14px 20px 14px 12px;border:1px solid #30535f;border-radius:13px;background:linear-gradient(110deg,#0b232d,#091a26 70%);font-size:13px;color:#b5cdd5}
+#wcBurst[data-state=rise]{--signal:#ffd082;border-color:#8f7647}
+#wcBurst[data-state=hit]{--signal:#79ccff;border-color:#54b5f3;background:linear-gradient(110deg,#133d51,#0a2034)}
+#wcBurst[data-state=off]{--signal:#8fa5ae}
+#wcBurst .scope{width:100%;max-width:330px;justify-self:center;position:relative}
+#wcBurst svg{display:block;width:100%;height:auto;overflow:visible}
+#wcBurst .sweep{position:absolute;top:6.25%;left:17.1875%;width:65.625%;aspect-ratio:1;background:conic-gradient(transparent 0deg 275deg,#68f2da14 316deg,#68f2da44 358deg,#78faddaa 359deg,transparent);border-radius:50%;animation:wcScan 5.5s linear infinite;pointer-events:none}
+#wcBurst[data-state=off] .sweep{display:none}
+#wcBurst .scopeText{font-size:13px;fill:#c6dbe4;font-weight:560}
+#wcBurst .scopeIcon{color:#a3c7d2}
+#wcBurst .wcSignal{color:var(--signal)}
+#wcBurst .wcEcho{opacity:0;transform-origin:160px 120px}
+#wcBurst:is([data-state=rise],[data-state=hit]) .wcEcho{opacity:1;animation:wcPing 1.6s ease-out infinite}
+#wcBurst .wcTravel{display:none}
+#wcBurst[data-guided=true]:is([data-state=rise],[data-state=hit]) .wcTravel{display:block;stroke-dasharray:23 77;animation:wcFlow 1.55s linear infinite}
+#wcBurst .wcPath{color:#577987}
+#wcBurst[data-guided=true]:is([data-state=rise],[data-state=hit]) .wcPath{color:var(--signal)}
+@keyframes wcScan{to{transform:rotate(1turn)}}
+@keyframes wcPing{0%{transform:scale(.35);opacity:1}100%{transform:scale(2);opacity:0}}
+@keyframes wcFlow{from{stroke-dashoffset:23}to{stroke-dashoffset:-77}}
+@media(prefers-reduced-motion:reduce){
+ #wcBurst .sweep,#wcBurst .wcEcho,#wcBurst .wcTravel{animation:none!important}
+}
+#wcBurst .wcLine{display:flex;gap:6px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#wcBurst #wcModeTag{color:var(--signal);font-size:11px;font-weight:750;letter-spacing:1.5px}
+#wcBurst[data-replay=true] #wcModeTag{color:#ffcf8d}
+#wcBurst #wcStatus{font-size:clamp(21px,2.3vw,30px);font-weight:650;line-height:1.2;letter-spacing:-.4px;color:var(--signal);margin:5px 0}
+#wcBurst #wcHint{line-height:1.4}
+#wcBurst .barTrack{height:4px;border-radius:6px;margin:9px 0 7px;background:#233c49;overflow:hidden}
+#wcBar{display:block;height:100%;background:var(--signal);transition:width .18s linear}
+#wcBurst #wcRate{font-size:12px}
+#wcBurst .wcSummary{border-top:1px solid #2c4753;margin-top:12px;padding-top:10px}
+#wcBurst #wcSummaryName{font-weight:650;font-size:14px;color:#edf9fb}
+#wcBurst .wcMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 12px;margin:8px 0 0}
+#wcBurst .wcMetrics span{display:block;font-size:12px;line-height:1.4}
+#wcBurst .wcMetrics b{display:block;font-size:clamp(17px,1.85vw,22px);color:#e6f4fa;font-weight:620;line-height:1.4}
+#wcBurst .wcMetrics #wcConfirmed{color:#8dd5ff}
+#wcBurst #wcReplay{font:650 12px system-ui;padding:7px 12px;border:1px solid #486473;color:#b3e3ff;min-width:auto;min-height:34px;width:auto;background:#132e3e;border-radius:7px}
+#wcBurst #wcReplay:hover{background:#1e475d}
+#wcBurst #wcSource{font-size:12px;margin-top:6px;color:#9bb9c8}
+#wcRows .wcBlue{color:#95d6ff;font-weight:650}
+@media(max-width:720px){
+ #wcBurst{grid-template-columns:1fr;padding:12px;gap:6px}
+ #wcBurst .scope{width:min(100%,244px)}
+ #wcBurst .wcMetrics{gap:8px}
+ #wcBurst .wcMetrics span{font-size:11px}
+ #wcBurst #wcTotal{font-size:12px}
+ #walkPanel .walkRow{gap:8px}
+ #walkPanel .testButtons{flex-wrap:nowrap;gap:6px}
+ #walkPanel .testButtons button{padding:9px 4px;min-width:0;min-height:44px;font-size:14px}
+}
+@media(max-width:720px){
+ #walkCompare .wcLive{grid-template-columns:1fr 1fr;gap:8px}
+ #walkCompare .wcMonitor{grid-column:span 2;display:flex;gap:10px;align-items:center;justify-content:space-between}
+ #walkCompare .wcReadout{padding-left:0;display:grid;border:none}
+ #walkCompare .wcReadout.wcAlt{padding-left:10px;border-left:1px solid #365559}
+ #wcLatest{display:block;margin-left:0}
+ #wcDetails{padding:0 9px}
+ #wcRows .wcRow{grid-template-columns:1.2fr 1fr 1.1fr 1fr;gap:5px;font-size:12px;overflow-wrap:anywhere}
+ #wcRows .wcRow .wcWhy{grid-column:span 4}
+ #wcRows .wcLabels .wcWhy{display:none}
+ #wcRows .wcReplay{display:block;margin-left:0}
+}
+#walkPanel #walkDown{background:#9ad7ff;color:#0b293d}
+#wcBurst[data-direction=down][data-guided=true]:is([data-state=rise],[data-state=hit]) .wcTravel{animation-direction:reverse}
+@media(max-width:720px){
+ #walkPanel .testButtons{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #walkPanel #pcCheck,#walkPanel .testButtons button.stop{grid-column:1/-1;width:100%}
+ #walkPanel .testButtons button{width:100%}
+}
+</style>
+<section id="walkPanel" hidden>
+ <div class="walkRow">
+  <div><div class="walkHead" id="walkHead">STAIR TEST · DOWNSTAIRS → PC</div>
+   <strong id="walkCue">Ready to record</strong>
+   <small id="walkTip"></small>
+   <label id="walkDelay"><input type="checkbox" id="walkPrep"> Upstairs test only · Give me 45 s to get downstairs</label>
+  </div>
+  <div class="testButtons">
+   <button type="button" id="walkButton">Start test</button>
+   <button type="button" id="walkDown">Walk downstairs</button>
+   <button type="button" id="pcCheck">PC check · 90 s</button>
+  </div>
+ </div>
+ <div id="walkCompare" hidden>
+  <div id="wcBurst" hidden>
+   <div class="scope" aria-hidden="true">
+    <div class="sweep"></div>
+    <svg viewBox="0 0 320 240" fill="none">
+     <g stroke="#477580" stroke-width=".8">
+      <circle cx="160" cy="120" r="105"/><circle cx="160" cy="120" r="78"/>
+      <circle cx="160" cy="120" r="51"/><circle cx="160" cy="120" r="25"/>
+      <path d="M47 120H273 M160 7V233 M86 46L234 194 M86 194L234 46" stroke-dasharray="2 5"/>
+      <circle cx="160" cy="120" r="111" stroke-dasharray="1 7.72" stroke-width="3"/>
+     </g>
+     <g class="wcPath" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M82 185H105V163H127V141H149V120H171V99H193V77H215V55H238"/>
+      <path class="wcTravel" d="M82 185H105V163H127V141H149V120H171V99H193V77H215V55H238" pathLength="100" stroke-width="5" stroke="#f4ffff" stroke-linecap="round"/>
+     </g>
+     <g class="wcSignal">
+      <circle class="wcEcho" cx="160" cy="120" r="25" stroke="currentColor" stroke-width="2"/>
+      <circle cx="160" cy="120" r="9" fill="#0b2330" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="160" cy="120" r="4" fill="currentColor"/>
+     </g>
+     <g class="scopeIcon" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="49" y="180" width="31" height="11" rx="3" fill="#102532"/>
+      <path d="M55 185h1m5 0h1M54 180v-10m21 10v-10M59 172q5-5 11 0m-8 4q2-2 5 0"/>
+      <rect x="240" y="38" width="29" height="19" rx="2" fill="#102532"/>
+      <path d="M254 57v5m-7 0h14"/>
+     </g>
+     <g class="scopeText"><text x="254" y="29" text-anchor="middle">Upstairs PC</text><text x="64" y="211" text-anchor="middle">Downstairs</text></g>
+    </svg>
+   </div>
+   <div>
+    <div class="wcLine"><span id="wcModeTag">STAIR RADAR</span><span id="wcTotal"></span></div>
+    <div id="wcStatus" role="status"></div>
+    <div id="wcHint"></div>
+    <div id="wcLiveRate">
+     <div class="barTrack" aria-hidden="true"><span id="wcBar"></span></div>
+     <div id="wcRate"></div>
+    </div>
+    <div class="wcSummary" id="wcSummary">
+     <div class="wcLine"><span id="wcSummaryName"></span><button type="button" id="wcReplay">Replay on radar</button></div>
+     <div class="wcMetrics">
+      <div><span id="wcDurationTitle">Duration</span><b id="wcDuration"></b></div>
+      <div><span>First rise</span><b id="wcRise"></b></div>
+      <div><span>Wi-Fi burst</span><b id="wcConfirmed"></b></div>
+      <div><span id="wcLeadTitle">Before stop</span><b id="wcLead"></b></div>
+      <div><span>Fresh beacons</span><b id="wcFresh"></b></div>
+      <div><span>Signal gaps</span><b id="wcGaps"></b></div>
+     </div>
+     <div id="wcSource"></div>
+    </div>
+   </div>
+  </div>
+  <div class="wcLive">
+   <div class="wcMonitor"><span id="wcMode">Live monitor</span><span id="wcNetwork"></span></div>
+   <div class="wcReadout"><span>Main</span><b id="wcMain"></b></div>
+   <div class="wcReadout wcAlt"><span>Adaptive</span><b id="wcAlt"></b></div>
+  </div>
+  <details id="wcDetails">
+   <summary><span id="wcTitle">Test history</span><span id="wcLatest"></span></summary>
+   <div id="wcRows"></div>
+   <div class="wcNote">Walks are timed from the end of the countdown. Direction comes from the selected button. PC checks start immediately and should have no matches. Adaptive is experimental. It accepts a slower rebound only when the final readings stay strong. Burst looks for 8 seconds of quiet, 8 seconds of rapid beacon changes and a slowdown within the next 8 seconds. The radar reacts to Wi-Fi bursts. The route animation follows the selected test direction. Only Main increments the route counter. Replay means the new rule ran on a saved recording.</div>
+  </details>
+ </div>
+ <div id="walkResult" hidden></div><div id="walkError" role="status"></div>
+</section>
+<script>
+const stairUI=(()=>{
+ const el=id=>document.getElementById(id),panel=el('walkPanel'),btn=el('walkButton');
+ let current=null,sending=false,issue='',blocked=false;
+ let signal=null,historyKey=null;
+ const hitText=hits=>hits.length?seconds(hits[0])+(hits.length>1?' +'+(hits.length-1):''):'No match';
+ const burstText=hits=>hits.length?hitText(hits):'None';
+ const walkName=r=>(r.direction==='down'?'Downstairs #':'Upstairs #')+r.number;
+ const seconds=v=>Number.isFinite(v)?(Math.round(v*10)/10).toFixed(1)+' s':'—';
+ let playing=null, latestWalk=null, activity=null;
+ function write(id,value){
+  const n=el(id);
+  if(n.textContent!==value)n.textContent=value;
+ }
+ function radar(w,c,connected,inTest){
+  const b=c.passage, box=el('wcBurst');
+  box.hidden=!b;
+  activity=null;
+  if(!b){playing=null;return}
+  const guided=inTest&&w.phase==='walk', down=w.direction==='down';
+  const usable=connected&&!w.error;
+  const active=usable&&b.active&&(!w.running||(inTest&&c.passage_hits.length>0));
+  const rising=usable&&b.rising&&(!w.running||(inTest&&c.test_rising));
+  if(active||rising)activity={guided,down,hit:active,pc:inTest&&!guided};
+  const rate=usable?b.rate:null;
+  let state=!usable?'off':active?'hit':rising?'rise':!b.ready?'warm':'idle';
+  let hint=guided?(down?'Downstairs':'Upstairs')+' route selected · Animation shows signal stages only.':
+    w.running?'Only activity after the cue counts toward this test.':'Wi-Fi activity can have other causes. Direction unknown.';
+  if(w.phase==='pc')hint='Seated check · Bursts here may be false alarms.';
+  const age=b.age===null?'':b.age<60?' · Last '+b.age+' s ago':' · Last '+Math.floor(b.age/60)+' min ago';
+  let total=inTest?'This test · '+burstText(c.passage_hits):
+    b.count+(b.count===1?' burst':' bursts')+' since start'+(connected?age:'');
+  let tag='STAIR RADAR · LIVE';
+  if(!usable){tag='STAIR RADAR · PAUSED';hint='Waiting for a fresh connection.'}
+  const priority=!!activity||!!signal?.active;
+  if(w.running||!usable||priority||playing?.walk!==latestWalk)playing=null;
+  if(playing){
+   const t=(performance.now()-playing.start)*.003;
+   const r=latestWalk;
+   if(t>=r.seconds)playing=null;
+   else{
+    const hit=r.passage?.[0];
+    state=hit!=null&&t>=hit&&t<hit+6?'hit':
+      r.rise!=null&&t>=r.rise&&t<(hit??r.rise+8)?'rise':'idle';
+    tag='RADAR · REPLAY ×3';
+    total=walkName(r)+' · '+seconds(t)+' / '+seconds(r.seconds);
+    hint='Saved '+(r.direction==='down'?'downstairs':'upstairs')+' walk · Illustrative timing replay. Live alerts take priority.';
+   }
+  }
+  const routed=guided||!!playing;
+  const descending=playing?latestWalk.direction==='down':down;
+  box.dataset.direction=descending?'down':'up';
+  const routeTitle=descending?'Downstairs walk':'Upstairs walk';
+  const title=state==='off'?'Signal unavailable':state==='warm'?'Collecting signal…':
+    state==='hit'?(routed?routeTitle+' · Burst detected':'Wi-Fi burst detected'):
+    state==='rise'?(routed?routeTitle+' · Activity rising':'Activity rising'):
+    playing?'Replaying walk':guided?'Listening for a burst':w.running?'Monitoring signal':'Watching the stairs';
+  box.dataset.state=state;
+  box.dataset.guided=String(routed);
+  box.dataset.replay=String(!!playing);
+  write('wcModeTag',tag);
+  write('wcStatus',title);
+  write('wcHint',hint);
+  write('wcTotal',total);
+  el('wcLiveRate').hidden=!!playing;
+  write('wcRate',rate===null?'Waiting for fresh beacons':rate+'% of beacon readings changed in the last 8 s');
+  el('wcBar').style.width=(rate??0)+'%';
+  const r=inTest?{seconds:w.elapsed,rise:c.rise,passage:c.passage_hits,fresh:w.fresh,gaps:w.gaps}:latestWalk;
+  el('wcSummary').hidden=!r;
+  if(!r)return;
+  const burst=r.passage?.[0];
+  const lead=inTest?(burst==null?null:Math.max(0,w.elapsed-burst)):r.lead;
+  write('wcSummaryName',inTest?(guided?routeTitle:'Current PC check'):walkName(r)+' · '+r.stamp);
+  write('wcDurationTitle',inTest?'Elapsed':'Duration');
+  write('wcDuration',seconds(r.seconds));
+  write('wcRise',seconds(r.rise));
+  write('wcConfirmed',seconds(burst));
+  write('wcLeadTitle',inTest?'Since burst':'Before stop');
+  write('wcLead',seconds(lead));
+  write('wcFresh',String(r.fresh??'—'));
+  write('wcGaps',String(r.gaps??'—'));
+  write('wcSource',inTest?(guided?'Timed from “Walk now”':'Timed from the start of the check'):
+   ((r.limited?'Limited data · ':'')+(r.passage_replay?'Burst and rise from replay':
+     (burst==null?'No live burst':'Burst logged live')+(r.rise_replay?' · Rise from replay':''))+
+     ' · Main '+hitText(r.main)+' · Adaptive '+hitText(r.relative)+(r.replay?' (replay)':'')));
+  el('wcReplay').hidden=!!w.running||!r.seconds;
+  el('wcReplay').disabled=!usable||priority;
+  write('wcReplay',playing?'Back to live':'Replay on radar');
+ }
+ el('wcReplay').onclick=()=>{
+  if(!current||current.running||!latestWalk||activity||el('wcReplay').disabled)return;
+  playing=playing?null:{walk:latestWalk,start:performance.now()};
+  compare(current,false);
+ };
+ function history(c){
+  const key=c.total;
+  if(historyKey===key)return;
+  historyKey=key;
+  latestWalk=c.recent.find(r=>!r.pc)??null;
+  const last=c.recent[0], host=el('wcRows');
+  el('wcTitle').textContent='Test history · '+c.total+' saved';
+  el('wcLatest').textContent=last?(last.pc?'PC check #'+last.number:walkName(last))+' · Main '+hitText(last.main)+' · Adaptive '+hitText(last.relative)+(last.replay?' (replay)':'')+(last.passage?' · Burst '+burstText(last.passage)+(last.passage_replay?' (replay)':''):''):'Your results will appear here';
+  const row=(style='')=>{const item=document.createElement('div');item.className='wcRow '+style;host.append(item);return item};
+  function cell(p,text,style=''){
+   const span=document.createElement('span');span.className=style;span.textContent=text;p.append(span);return span;
+  }
+  host.replaceChildren();
+  if(!last)return;
+  let header=row('wcLabels');
+  cell(header,'Test / time');cell(header,'Main');cell(header,'Adaptive');cell(header,'Burst');cell(header,'Main result','wcWhy');
+  for(const r of c.recent){
+   const item=row();
+   const name=cell(item,(r.pc?'PC #'+r.number:walkName(r))+' · '+r.seconds.toFixed(1)+' s');
+   name.append(document.createElement('br'));cell(name,r.stamp,'wcMuted');
+
+   cell(item,hitText(r.main),r.main.length?'wcHit':'wcMuted');
+   const sensitive=cell(item,hitText(r.relative),r.relative.length?'wcTrial':'wcMuted');
+   if(r.replay)cell(sensitive,'Replay','wcReplay');
+   const why={late:'Late recovery',relative:'Driver baseline',standard:'Standard recovery'}[r.adaptive_types?.[0]];
+   if(why){sensitive.append(document.createElement('br'));cell(sensitive,why,'wcMuted')}
+   const burst=cell(item,r.passage?burstText(r.passage):'—',r.passage?.length?'wcBlue':'wcMuted');
+   if(r.passage_replay)cell(burst,'Replay','wcReplay');
+   const detail=cell(item,r.reason+' · '+r.fresh+' updates','wcWhy');
+   detail.append(document.createElement('br'));
+   cell(detail,'Rise '+seconds(r.rise)+(r.rise_replay?' (replay)':'')+
+    (r.lead!=null?' · '+seconds(r.lead)+' before stop':'')+' · Gaps '+(r.gaps??'—'),'wcMuted');
+  }
+  if(c.total>c.recent.length)cell(host,'Showing the latest '+c.recent.length+' tests','wcMuted');
+ }
+ function compare(w,offline){
+  const c=w.compare;
+  el('walkCompare').hidden=!c;
+  if(!c){activity=null;playing=null;return}
+  history(c);
+  const live=!offline && !blocked && signal?.coverage==='ready';
+  const inTest=w.running && (w.phase==='walk'||w.phase==='pc');
+  el('wcMode').textContent=inTest?(w.phase==='pc'?'PC check':'This walk'):'Since monitor start';
+  el('wcNetwork').textContent=offline?'Disconnected':live?'● Beacon data ready':'Waiting for fresh data';
+  const show=(id,hits,count,active)=>{
+   const node=el(id);
+   node.classList.toggle('wcActive',!!(inTest?hits.length:live&&active));
+   node.textContent=inTest?(hits.length?'Match · '+hitText(hits):live?'Listening':'Limited data'):
+    (live&&active?'Match now · ':'')+count+(count===1?' match':' matches');
+  };
+  show('wcMain',c.main_hits,signal?.count??0,signal?.active);
+  show('wcAlt',c.relative_hits,c.relative_count,c.active);
+  radar(w,c,!offline&&!blocked,inTest);
+ }
+ function paint(w,offline=false){
+  if(!w){activity=null;playing=null;panel.hidden=true;current=null;return}
+  if(current?.id!==w.id)issue='';
+  current=w;panel.hidden=false;
+  const running=w.running,prep=w.phase==='prepare',still=w.phase==='still';
+  el('walkCue').textContent=offline?'Reconnecting…':w.error?'Recording needs saving':!running?'Ready to record':prep?'Get downstairs · '+w.seconds+' s':still?'Stay still · '+w.seconds+' s':'Walk now · '+w.seconds+' s';
+  el('walkTip').textContent=offline?'Waiting for the PC. The timer runs on the PC.':!running?'At the PC, choose Walk downstairs. At the router, choose Walk upstairs.':prep?'Reach the router before the still period.':still?'Stand beside the router until Walk now appears.':'Stop once safely at the PC. Auto-save after 3 minutes of walking.';
+  const pc=running&&w.phase==='pc';
+  const down=running&&w.direction==='down';
+  el('walkHead').textContent=pc?'PC CHECK · NO WALKING':!running?'STAIR TEST · CHOOSE A DIRECTION':down?'STAIR TEST · PC → DOWNSTAIRS':'STAIR TEST · DOWNSTAIRS → PC';
+  el('walkDown').hidden=running;
+  el('walkDown').disabled=offline||sending||blocked;
+  if(down&&!offline&&!w.error){
+   el('walkCue').textContent=(still?'Stay still · ':'Walk downstairs now · ')+w.seconds+' s';
+   el('walkTip').textContent=still?'Stand beside the PC until the countdown ends.':'Walk normally. Tap Stop & save on your phone once safely beside the router.';
+  }
+  el('pcCheck').hidden=running;
+  el('pcCheck').disabled=offline||sending||blocked||signal?.coverage!=='ready';
+  if(pc&&!offline&&!w.error){
+   el('walkCue').textContent='Stay seated · '+w.seconds+' s';
+   el('walkTip').textContent='Use your PC normally. Keep the stairs clear. This check saves automatically.';
+  }
+  el('walkDelay').hidden=running;
+  btn.textContent=sending?'Please wait…':w.error?'Retry save':running?'Stop & save':'Walk upstairs';
+  btn.classList.toggle('stop',running);btn.disabled=offline||sending||(!running&&blocked);
+  compare(w,offline);
+  const r=w.last;el('walkResult').hidden=!r||!!w.compare;
+  if(r)el('walkResult').textContent='Last test · '+w.saved+' saved this session · '+r.seconds+' s walking · '+r.matches+' route match'+(r.matches===1?'':'es')+(r.reason==='Stopped'?'':' · '+r.reason)+(r.limited?' · Limited data':'');
+  el('walkError').textContent=w.error||issue||(!running&&blocked?'Waiting for the stair Wi-Fi link.':'');
+ }
+ btn.onclick=()=>submitTest('walk');
+ el('walkDown').onclick=()=>submitTest('down');
+ el('pcCheck').onclick=()=>submitTest('pc');
+ async function submitTest(kind){
+  if(!current||sending)return;
+  const action=current.running?'stop':'start',id=current.id;
+  if(current.running&&kind!=='walk')return;
+  sending=true;issue='';paint(current);
+  try{
+   const res=await fetch('WALK_ENDPOINT/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,kind,delay:kind==='walk'&&el('walkPrep').checked?45:0}),signal:AbortSignal.timeout(6000)});
+   const data=await res.json();
+   if(!res.ok)throw Error(data.error||'Check the current timer.');
+   paint(data);
+  }catch(e){issue=e.message}
+  finally{sending=false;paint(current)}
+ };
+ return {get activity(){return activity},update(s){signal=s;blocked=!s?.link_match||!s?.ready||!!s?.error;paint(s?.walk)},offline(){paint(current,true)}};
+})();
+</script>

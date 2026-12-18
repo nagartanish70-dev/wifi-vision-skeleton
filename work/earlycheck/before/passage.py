@@ -1,0 +1,196 @@
+"""Experimental activity indicator. No direction or occupancy inference."""
+from collections import deque
+from math import isfinite
+from direction_trial import DirectionTrial
+from short_motion import ShortMotion
+
+
+class Passage:
+    method = 'beacon-burst-v2'
+    gradual_method = 'gradual-rise-v1'
+
+    def __init__(self):
+        self.short = ShortMotion()
+        self.count = 0
+        self.last_hit = None
+        self.events = deque(maxlen=5)
+        self.reset()
+
+    def reset(self):
+        # Keep historical totals, never carry evidence across an outage.
+        self.short.reset()
+        self.trial = DirectionTrial()
+        self.early_at = self.early_until = self.rise_at = None
+        self.gradual_at = None
+        self.quiet_at = None
+        self.history = deque(maxlen=125)
+        self.changes = deque()
+        self.energy = deque()
+        self.candidates = deque()
+        self.counter = self.beacon = self.fresh = None
+        self.matched = self.ready = self.rising = self.highlight = False
+        self.rate = None
+
+    @staticmethod
+    def burst(a, b, c, d):
+        quiet = (a+b)/2
+        peak = (c+d)/2
+        return quiet <= .12 and peak >= .35 and min(c,d) >= .25 and peak-quiet >= .20
+
+    def observe(self, t, beacon, counter):
+        self._sample(t,beacon,counter)
+        self.short.observe(t,beacon,counter)
+        self.trial.track(t,self)
+
+    def _sample(self, t, beacon, counter):
+        self.matched = False
+        if counter is None or beacon is None or not isfinite(beacon):
+            self.reset()
+            return
+        if self.fresh is not None and (t <= self.fresh or t-self.fresh >= .65 or counter < self.counter):
+            self.reset()
+        if self.counter is None:
+            self.counter = counter
+            return
+        if counter == self.counter:
+            return
+        self.counter = counter
+        self.fresh = t
+        previous, self.beacon = self.beacon, beacon
+        if previous is None:
+            return
+        # Each observed counter increase provides at most one comparison.
+        q = self.changes
+        q.append((t, int(beacon != previous)))
+        self.energy.append((t, (beacon-previous)**2))
+        while q and t-q[0][0] >= 20:
+            q.popleft()
+            self.energy.popleft()
+        counts = [0]*5
+        changes = [0]*5
+        recent_n = recent_changes = 0
+        for at, changed in q:
+            if t-at < 2:
+                recent_n += 1
+                recent_changes += changed
+            i = 4-int((t-at)//4)
+            counts[i] += 1
+            changes[i] += changed
+        a,b,c,d,e = [n/max(k,1) for n,k in zip(changes,counts)]
+        span = t-q[0][0]
+        self.rate = (round(100*sum(changes[-2:])/sum(counts[-2:]))
+                     if min(counts[-2:]) >= 24 and span >= 7.6 else None)
+        self.ready = min(counts) >= 24 and span >= 19.6
+        cooling = self.last_hit is not None and 0 <= t-self.last_hit <= 25
+        if not self.history or t-self.history[-1][0] >= .5:
+            self.history.append((t,self.rate))
+        # A provisional cue only. Never increment the passage count here.
+        older_n = counts[4]-recent_n
+        if (not cooling and not self.rising and span>=11.6 and min(counts[2:4])>=24
+                and min(older_n,recent_n)>=12 and (c+d)/2<=.12 and e>=.40
+                and recent_changes/recent_n>=.25 and (changes[4]-recent_changes)/older_n>=.25):
+            if self.early_until is None or t>self.early_until:
+                self.early_at = t
+            self.early_until = t+3
+        if self.early_until is not None and t>self.early_until and not self.rising:
+            self.early_at = self.early_until = None
+        if cooling and t-self.last_hit>=6 and self.highlight and self.quiet_at is None and counts[4]>=24 and e<=.12:
+            self.quiet_at = t
+        while self.candidates and t-self.candidates[0][0] > 8:
+            self.candidates.popleft()
+        if not cooling and min(counts[1:]) >= 24 and span >= 15.6 and self.burst(b,c,d,e):
+            self.candidates.append((t,(d+e)/2))
+        self.rising = bool(self.candidates)
+        if self.rising and self.rise_at is None:
+            self.rise_at = t
+        if not self.rising:
+            self.rise_at = None
+        # Provisional only. Allow a four-second transition between the earlier
+        # quiet period and the elevated readings. Never seed a burst candidate.
+        if self.gradual_at is not None and t-self.gradual_at>8:
+            self.gradual_at=None
+        if self.rising or cooling or not self.ready:
+            self.gradual_at=None
+        elif self.gradual_at is None and .10<=c<=.35 and self.burst(a,b,d,e):
+            self.gradual_at=t
+        if not self.ready or cooling:
+            return
+        # Look for a calmer four-second window within eight seconds of a peak.
+        for at, peak in self.candidates:
+            if t-at < 4 or e > .8*peak:
+                continue
+            self.burst_start = at-8
+            self.peak = peak
+            self.settled = e
+            self.matched = self.highlight = True
+            self.rising = False
+            self.last_hit = t
+            self.count += 1
+            self.quiet_at = None
+            self.events.appendleft((t,round(peak*100)))
+            self.early_lead = round(t-self.early_at,1) if self.early_at is not None else None
+            self.rise_lead = round(t-self.rise_at,1)
+            self.early_at = self.early_until = self.rise_at = None
+            break
+        if self.matched:
+            self.candidates.clear()
+
+    def gradual_after(self, cue):
+        return self.gradual_at is not None and self.gradual_at-12>=cue
+
+    def rising_after(self, cue):
+        # Qualify the start of the active interval, not its quiet baseline.
+        return self.rising and self.candidates[-1][0]-8 >= cue
+
+    def after(self, cue):
+        return self.matched and self.burst_start >= cue
+
+    def state(self, t):
+        fresh = self.fresh is not None and 0 <= t-self.fresh < .65
+        age = int(t-self.last_hit) if self.last_hit is not None else None
+        return dict(short=self.short.state(t),trial=self.trial.state(t,fresh),method=self.method, count=self.count, age=age,
+                    gradual=bool(fresh and self.gradual_at is not None and 0<=t-self.gradual_at<=8),
+                    early=bool(fresh and self.early_until is not None and t<=self.early_until),
+                    quiet=bool(fresh and self.quiet_at is not None and t-self.quiet_at<6),
+                    events=[[int(t-at),peak] for at,peak in self.events],
+                    history=[[round(t-at,1),rate] for at,rate in self.history if 0<=t-at<=60],
+                    ready=fresh and self.ready, rate=self.rate if fresh else None,
+                    rising=fresh and self.rising, active=bool(
+                        fresh and self.highlight and age is not None and 0 <= age < 6))
+
+
+def replay(rows, breaks=()):
+    """Yield decision times without giving the detector any test labels."""
+    model = Passage()
+    gaps = iter(sorted(breaks))
+    gap = next(gaps, None)
+    for t, _, _, beacon, _, counter in rows:
+        while gap is not None and gap <= t:
+            model.reset()
+            gap = next(gaps, None)
+        model.observe(t, beacon, counter)
+        if model.matched:
+            yield t, model.burst_start
+
+
+def recorded_hits(data):
+    rows = ((*r,*c) for r,c in zip(data['rows'],data['counters'],strict=True))
+    return [round(t-data['cue'],2) for t, start in replay(rows, (gap[0] for gap in data.get('gaps',[])))
+            if start >= data['cue'] and t <= data.get('end',float('inf'))]
+
+
+def recorded_rise(data):
+    """Recover the first qualifying provisional cue in earlier recordings."""
+    detector = Passage()
+    gaps = iter(data.get('gaps', []))
+    gap = next(gaps, None)
+    for (t, _, _, beacon), (_, counter) in zip(data['rows'], data['counters'], strict=True):
+        if t > data.get('end',float('inf')):
+            break
+        while gap and gap[0] <= t:
+            detector.reset()
+            gap = next(gaps, None)
+        detector.observe(t, beacon, counter)
+        if detector.rising_after(data['cue']):
+            return round(t-data['cue'], 2)
+    return None

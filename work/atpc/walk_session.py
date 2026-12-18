@@ -1,0 +1,93 @@
+"""Shared, manually labelled stair attempts. Caller holds the application lock."""
+from pathlib import Path
+import math
+import secrets
+import time
+from recordings import save_new
+
+class WalkSession:
+    def __init__(self,folder,walks=None):
+        self.folder=Path(folder)
+        self.compare=None
+        if walks:
+            from walk_compare import Compare
+            self.compare=Compare(self.folder,walks)
+        self.id=secrets.token_hex(12)
+        self.running=False
+        self.saved=0
+        self.last=None
+        self.error=None
+
+    def start(self,t,delay,expected):
+        if self.running or expected!=self.id:
+            raise ValueError('Test changed. Check the current timer.')
+        if delay not in (0,45):
+            raise ValueError('Invalid preparation time.')
+        self.id=secrets.token_hex(12)
+        self.running=True
+        if self.compare:self.compare.begin()
+        self.begin=t
+        self.baseline=t+delay
+        self.cue=self.baseline+15
+        self.deadline=self.cue+180
+        self.error=None
+        self.pending=None
+
+    def state(self,t):
+        info=dict(id=self.id,running=self.running,saved=self.saved,last=self.last,error=self.error)
+        if self.running:
+            phase='prepare' if t<self.baseline else 'still' if t<self.cue else 'walk'
+            info.update(phase=phase,seconds=max(0,int(t-self.cue) if phase=='walk' else
+                       math.ceil((self.baseline if phase=='prepare' else self.cue)-t)))
+        if self.compare:info["compare"]=self.compare.state(t)
+        return info
+
+    def finish(self,t,trace,model,expected,reason='Stopped'):
+        if not self.running or expected!=self.id:
+            raise ValueError('This test is no longer active.')
+        if self.pending is None:
+            if t>=self.deadline:
+                t,reason=self.deadline,'Time limit'
+            rows=[r for r in trace.rows if self.begin<=r[0]<=t]
+            gaps=[[at-self.begin,why] for at,why in trace.breaks if self.begin<=at<=t]
+            # A decision for a dip before the cue belongs only to the live counter.
+            hits=[round(at-self.cue,2) for at,*rest in rows if rest[-1] and
+                  any(c[-1]=='match' and at-c[0]>=self.cue for c in rest[-3])]
+            walked=max(0,t-self.cue)
+            if reason=='Stopped' and t<=self.cue: reason='Stopped early'
+            sampled=[r for r in rows if r[0]>=self.baseline]
+            fresh=sum(b[5] is not None and a[5] is not None and b[5]>a[5]
+                      for a,b in zip(sampled,sampled[1:]) if b[0]>=self.cue)
+            limited=bool(gaps or not sampled or t-sampled[-1][0]>.65 or
+                         walked<model.recovery or fresh<4*walked)
+            result=dict(reason=reason,seconds=round(walked,1),matches=len(hits),
+                        samples=len(rows),limited=limited,fresh=fresh)
+            data=dict(schema='guided-stair-v1',label='user-timed',link=model.link,
+                      start_unix=time.time()-(time.monotonic()-self.begin),
+                      prepare=self.baseline-self.begin,baseline=15,end=t-self.begin,
+                      cue=self.cue-self.begin,result=result,hits_after_cue=hits,gaps=gaps,
+                      rows=[[r[0]-self.begin,*r[1:4]] for r in rows],
+                      counters=[r[4:6] for r in rows],counter_columns=['rx_packets','beacon_rx'],
+                      decisions=[r[6:] for r in rows],
+                      decision_columns=['dip_check','pending','recovery_checks','total_matches','matched'])
+            if self.compare:
+                data['relative_hits']=list(self.compare.extra_hits)
+                data['comparison_method']=self.compare.method
+                data['adaptive_hit_types']=list(self.compare.hit_types)
+            self.pending=data
+        try:
+            save_new(self.folder/f'guided-stair-{time.time_ns()}.json',self.pending)
+        except OSError:
+            self.error='Save failed. Check disk space and retry Stop.'
+            raise ValueError(self.error)
+        if self.compare:self.compare.add(self.pending)
+        self.last=self.pending['result']
+        self.pending=None
+        self.error=None
+        self.saved+=1
+        self.running=False
+        self.id=secrets.token_hex(12)
+
+def controls(html,endpoint):
+    snippet=Path(__file__).with_name('walk_controls.html').read_text()
+    return html.replace('</header>','</header>'+snippet.replace('WALK_ENDPOINT',endpoint),1)

@@ -1,0 +1,1 @@
+const filter=document.getElementById('filter');filter.oninput=()=>{for(const row of document.querySelectorAll('#files tbody tr'))row.hidden=!row.textContent.toLowerCase().includes(filter.value.toLowerCase())};

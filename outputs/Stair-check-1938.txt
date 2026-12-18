@@ -1,0 +1,34 @@
+Automatic stair check   |   18 Dec 2026   |   PC local time
+Burst confirmation    Estimate time    Expected by order    Live v2    Replay v2
+19:37:32              19:37:32         down                 unclear    unclear
+19:38:25              19:38:28         up                   unclear    unclear
+Two bursts 52.7 seconds apart. No signal gaps in 2,968 samples. Zero main route matches.
+The order comes from the walk instructions. Neither actual direction nor time spent downstairs is independently verified.
+
+Offline timing experiment only. The estimates below never appeared on the live dashboard.
+Score = mean time of beacon changes weighted by squared change in dBm, within 4 s either side of the first rise.
+Negative means earlier changes (possible up), positive means later changes (possible down).
+The sign rule was explored using these recordings. Its performance on new walks is unknown.
+For each recording, 40 stress replays independently omit 10% of rows and rerun burst detection.
+These counts test sensitivity to sampling, not accuracy. The final four rows are unguided bursts.
+
+Walk        v2 replay     Score (s)   Timing guess    Stress replays (up / down / no decision)
+up1         unclear       -0.084       up              23 / 16 /  1
+up2         up            -0.426       up              40 /  0 /  0
+up3         up            -0.885       up              36 /  0 /  4
+up4         up            -0.638       up              39 /  0 /  1
+up5         unclear       +0.062       down            14 / 25 /  1
+up6         up            -0.232       up              35 /  5 /  0
+up7         unclear       -0.284       up              39 /  1 /  0
+up8         unclear       -0.297       up              34 /  1 /  5
+up9         up            -0.431       up              40 /  0 /  0
+up10        up            -0.546       up              39 /  0 /  1
+up11        unclear       -0.098       up              35 /  5 /  0
+up12        up            -0.726       up              40 /  0 /  0
+down1       down          +0.157       down             6 / 33 /  1
+down2       down          +0.168       down             3 / 37 /  0
+down3       down          +0.274       down             0 / 36 /  4
+19:25:21    down          +0.215       down             0 / 40 /  0
+19:26:10    up            -0.644       up              40 /  0 /  0
+19:37:32    unclear       +0.338       down             9 / 31 /  0
+19:38:25    unclear       -0.071       up              37 /  3 /  0

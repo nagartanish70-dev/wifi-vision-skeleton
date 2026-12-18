@@ -1,0 +1,84 @@
+room-trial ['passed', 'drop', None, 2, 0, [2.0, 0, 0, 0, 0, 5.0, 0, 0], [59.28]]
+room-test-new-position ['passed', 'variation', 5.0, 2, 0, [0, 8.0, 0, 10.0, 0, 6.0, 0, 6.0], [6.46, 24.47, 38.47, 57.47, 76.48]]
+new_position_thresholds {3: [2, 0], 4: [2, 0], 5: [2, 0], 6: [2, 0], 7: [0, 0]}
+drop_prior_fresh [('still', 1), ('walk', 2), ('still', 4)]
+comparison-still [25, 0, [-29.0, -24.0, -24.0], [-28.0, -25.0, -24.0], [-27.0, -24.0, -24.0], [0.0, 1.0, 1.5], [0.0, 1.0, 2.5]]
+comparison-movement [32, 0, [-35.0, -30.5, -20.0], [-32.0, -26.0, -22.0], [-32.0, -26.5, -21.0], [0.0, 2.0, 3.0], [0.0, 1.25, 4.0]]
+accuracy.jsonl [150, [-68.0, -48.0, -44.0], 4]
+speed.jsonl [151, [-64.0, -48.0, -46.0], 3]
+chair-initial.jsonl [33, [-58.0, -52.0, -48.0], 2]
+room-post.jsonl [231, [-30.0, -24.0, -20.0], 2]
+room-rssi-before.json [240, [-44.0, -30.0, -20.0]]
+reliability-replay.json [240, [-44.0, -32.0, -24.0]]
+movement-replay.json [240, [-40.0, -24.0, -20.0]]
+disturbance-investigation-state.json [240, [-56.0, -36.0, -23.0]]
+managed-rssi-sources.json [96, [-32, -24.0, -20]]
+outputs/WiFi_Vision_Skeleton/wifi-disturbances-replay.csv [9, {'Variation': 8, 'Sustained shift': 1}, {'rssi': 9}, [-48.0, -32.0, -29.0]]
+outputs/wifi-disturbances.csv [198, {'Variation': 127, 'Both': 3, 'Sustained shift': 68}, {'rssi': 17, 'rssi/average': 181}, [-58.0, -27.0, -20.0]]
+RF span ['2026-12-16 16:53:53+00:00', '2026-12-16 18:32:12+00:00', 198, 0]
+RF thresholds {'4.700000000000003 / 5.5': 17, '3.5 / 4.0': 6, '2.25 / 2.299999999999999': 124, '2.25 / 2.799999999999999': 9, '2.0 / 1.0': 42}
+Variation [[2.5, 4.0, 12.0], [0.5, 3.0, 6.5]]
+Sustained shift [[1.0, 2.5, 5.0], [1.5, 3.0, 5.0]]
+Both [[3.5, 5.0, 5.5], [2.0, 4.0, 8.5]]
+pattern rows 951
+pairs rows 716
+away rows 474
+outputs/chair-accuracy-1797447093.json [3, 0, 15.78, 22.69, 1.53]
+outputs/chair-accuracy-1797447356.json [2, 1, 9.49, 26.59, 3.92]
+outputs/chair-accuracy-1797449485.json [4, 0, 24.2, 14.36, 1.44]
+outputs/chair-solo-1797448919-sitting.json [{'Sitting': 14.99, 'Standing': 3.96, 'Uncertain': 5.05}, [-52.0, -52.0, -49.5]]
+outputs/chair-solo-1797448919-standing.json [{'Sitting': 0, 'Standing': 24.0, 'Uncertain': 0}, [-48.0, -48.0, -47.5]]
+outputs/chair-solo-1797449064-standing.json [{'Sitting': 24.0, 'Standing': 0, 'Uncertain': 0}, [-56.0, -56.0, -56.0]]
+pair [{'Sitting to Sitting': 7, 'Standing to Uncertain': 4, 'Sitting to Standing': 2, 'Standing to Standing': 4, 'Standing to Sitting': 2, 'Sitting to Uncertain': 1}, {'unknown': 21.89, 'wrong': 13.48, 'correct': 44.64}, ['Sitting', 'Uncertain', 'Standing', 'Standing', 'Standing', 'Uncertain', 'Sitting', 'Sitting', 'Standing', 'Sitting', 'Sitting', 'Uncertain', 'Sitting', 'Sitting', 'Sitting', 'Standing', 'Sitting', 'Uncertain', 'Uncertain', 'Standing']]
+session [{'Sitting to Uncertain': 2, 'Standing to Sitting': 5, 'Sitting to Sitting': 7, 'Sitting to Standing': 1, 'Standing to Uncertain': 3, 'Standing to Standing': 2}, {'unknown': 19.47, 'correct': 43.92, 'wrong': 16.61}, ['Uncertain', 'Sitting', 'Sitting', 'Sitting', 'Standing', 'Uncertain', 'Sitting', 'Sitting', 'Standing', 'Sitting', 'Sitting', 'Standing', 'Sitting', 'Sitting', 'Sitting', 'Sitting', 'Sitting', 'Uncertain', 'Uncertain', 'Uncertain']]
+fit [{'Sitting to Sitting': 10, 'Standing to Standing': 10}, {'unknown': 20.48, 'wrong': 5.26, 'correct': 54.27}, ['Sitting', 'Standing', 'Sitting', 'Standing', 'Sitting', 'Standing', 'Sitting', 'Sitting', 'Standing', 'Standing', 'Sitting', 'Standing', 'Sitting', 'Standing', 'Sitting', 'Standing', 'Sitting', 'Standing', 'Sitting', 'Standing']]
+Sitting [[-56.0, -52.0, -48.0], [-55.0, -52.0, -49.0], [-55.0, -52.0, -48.0], [0.0, 3.0, 5.2], [-0.38, 0.32, 1.2]]
+Standing [[-56.0, -54.0, -46.0], [-55.0, -52.0, -45.0], [-56.0, -54.0, -44.0], [0.0, 1.0, 3.0], [-0.49, 0.5, 5.17]]
+empty_level [-40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0]
+empty_final ('Uncertain', 'empty')
+medians [(0, -54.0), (1, -50.0), (0, -48.0), (1, -48.0), (0, -54.0), (1, -46.0), (0, -52.0), (0, -52.0), (1, -54.0), (1, -48.0), (0, -50.0), (1, -54.0)]
+medians [(0, -52.0), (1, -54.0), (0, -50.0), (1, -56.0), (0, -52.0), (1, -56.0), (0, -56.0), (1, -56.0)]
+empty_holdout [(40, -40.0), (40, -40.0), (39, -40.0), (39, -40.0)]
+chair-test [-58.0, -54.0, -51.0, -54.0, -52.0, -53.0, -52.0, -54.0]
+chair-retest-1797446398 [-54.0, -52.0, -52.0, -50.0, -48.0, -52.0, -50.0, -48.5]
+audio_retest ['Standing', 'Sitting', 'Uncertain', 'Uncertain', 'Uncertain', 'Sitting', 'Uncertain', 'Uncertain']
+chair-retest-1797447093 [-54.0, -48.0, -48.0, -48.0, -51.0, -48.0, -48.0, -48.0]
+chair-retest-1797447356 [-48.0, -48.0, -48.5, -52.0, -50.0, -44.0, -54.0, -54.0]
+chair-latest [-52.0, -54.0, -50.0, -48.0, -51.0, -55.0, -56.0, -56.0]
+still chair alerts [('chair-test', [12.15, 18.16]), ('chair-retest-1797446398', [13.52, 20.52, 29.52, 39.02, 57.03, 66.53])]
+hand0 [890, ['other', 'unknown', 'other', 'unknown', 'other', 'unknown'], {'down unknown': 1, 'right unknown': 3, 'left unknown': 1, 'down other': 4, 'left other': 4, 'right right': 2}, ([], 0), ([(2, 'left', 0.23, 0.23), (12, 'right', 5.91, 5.91), (13, 'down', 0.1, 0.48)], 7)]
+hand1 [596, ['right', 'right', 'other', 'unknown'], {'down other': 10, 'right other': 2, 'left other': 3, 'down unknown': 2, 'right right': 3}, ([(9, 'right', 2.8, 2.99), (10, 'down', 2.68, 2.88), (12, 'down', 0.14, 0.71), (15, 'right', 2.28, 2.47), (19, 'right', 2.57, 2.96)], 21), ([(9, 'right', 2.8, 2.99), (10, 'down', 0.09, 0.09), (12, 'down', 0.14, 0.91), (15, 'right', 2.09, 2.47), (19, 'right', 2.47, 2.96)], 24)]
+hand_in_8 ([(0, 0, 7.69, 7.89), (2, 0, 3.42, 4.29), (6, 0, 6.03, 6.12), (7, 0, 3.94, 7.59)], 26)
+hand_in_9 ([(3, 1, 1.83, 1.93)], 2)
+hand_in_4 ([], 0)
+signals_8 {'waiting': 35, 'pairs': 605, 'mixed': 239, 'changing': 72}
+signals_9 {'waiting': 36, 'mixed': 86, 'pairs': 567, 'changing': 27}
+signals_4 {'waiting': 4, 'returning': 5, 'empty': 465}
+signals_6 {'waiting': 36, 'pairs': 611, 'mixed': 226, 'changing': 17}
+signals_3 {'waiting': 35, 'mixed': 140, 'pairs': 421}
+seated_hand_session0 {'Standing': 6, 'Sitting': 5, 'Uncertain': 4}
+seated_hand_actions0 {'down Standing': 3, 'right Sitting': 3, 'left Uncertain': 2, 'right Uncertain': 1, 'left Standing': 2, 'down Sitting': 1, 'right Standing': 1, 'left Sitting': 1, 'down Uncertain': 1}
+seated_hand_session1 {'Uncertain': 6, 'Sitting': 14}
+seated_hand_actions1 {'down Uncertain': 4, 'right Uncertain': 1, 'left Sitting': 2, 'down Sitting': 8, 'left Uncertain': 1, 'right Sitting': 4}
+features_levels {'wrong': 5, 'correct': 9, 'uncertain': 6}
+features_variation {'correct': 7, 'wrong': 6, 'uncertain': 7}
+features_full {'uncertain': 5, 'wrong': 6, 'correct': 9}
+per_session0 {'Sitting': [-52.0, -52.0, -52.0, 3.5500000000000007], 'Standing': [-49.0, -49.0, -48.5, 1.5]}
+per_session1 {'Sitting': [-52.0, -52.0, -52.0, 2.5], 'Standing': [-56.0, -53.0, -55.0, 0.5]}
+room-trial_event [(59.28, 'walk')]
+room-test-new-position_event [(6.46, 'prep'), (24.47, 'walk'), (38.47, 'walk'), (57.47, 'walk'), (76.48, 'walk')]
+hand_gap0 0.1924999999999999
+hand_gap1 0.19250000000000034
+replay_excluded 9
+links 1
+chair_replay_check True
+exploratory [(0, {'unknown': 4, 'wrong': 9, 'correct': 7}), (1, {'correct': 4, 'wrong': 8, 'unknown': 8}), (2, {'correct': 13, 'wrong': 7}), (3, {'correct': 9, 'wrong': 10, 'unknown': 1}), (4, {'wrong': 12, 'correct': 8}), (5, {'wrong': 14, 'correct': 6}), (6, {'correct': 11, 'wrong': 9}), (7, {'correct': 13, 'wrong': 7}), (8, {'correct': 13, 'wrong': 7}), (9, {'correct': 10, 'wrong': 10}), (10, {'wrong': 14, 'correct': 6})]
+beacon_range_chair-test [4.0, 8.0, 2.0, 7.0, 3.0, 6.0, 6.0, 7.0]
+beacon_range_chair-retest-1797446398 [0.0, 4.0, 4.0, 2.0, 1.0, 2.0, 2.0, 6.0]
+beacon_range_chair-retest-1797447093 [0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0]
+beacon_range_chair-retest-1797447356 [2.0, 0.0, 1.0, 2.0, 1.0, 1.0, 2.0, 0.0]
+beacon_range_chair-latest [4.0, 1.0, 4.0, 0.0, 6.0, 1.0, 1.0, 0.0]
+windows_pattern [[0, -54.0, 4.0, 2.67, -52.0, 6.0, 0.38, -53.0, 5.2, 0.69, 0.55, 2.88], [1, -50.0, 4.0, 1.65, -49.0, 1.0, 0.25, -49.0, 2.0, 0.5, -0.49, 1.37], [0, -48.0, 4.0, 1.46, -49.0, 1.0, 0.28, -48.0, 1.0, 0.21, -0.38, 0.97], [1, -48.0, 1.0, 0.28, -48.0, 0.0, 0.0, -48.0, 0.0, 0.0, 0.0, 0.15], [0, -54.0, 0.0, 0.6, -53.0, 1.0, 0.2, -54.0, 1.0, 0.15, 1.2, 0.61], [1, -46.0, 2.3, 1.14, -45.0, 1.0, 0.27, -44.0, 1.0, 0.3, -0.21, 0.97], [0, -52.0, 16.3, 5.85, -53.0, 4.0, 0.79, -52.0, 4.1, 0.56, 0.07, 3.45], [0, -52.0, 7.0, 2.41, -52.0, 3.1, 0.67, -52.0, 4.2, 0.51, 0.78, 2.4], [1, -54.0, 4.0, 1.42, -55.0, 3.0, 0.29, -55.0, 3.0, 0.11, 1.0, 0.95], [1, -48.0, 4.0, 1.44, -49.0, 1.0, 0.18, -48.0, 1.0, 0.36, -0.05, 0.97], [0, -50.0, 4.0, 1.35, -51.0, 3.0, 0.2, -51.0, 3.0, 0.3, 0.29, 1.17], [1, -54.0, 4.0, 0.58, -53.0, 2.0, 0.11, -54.0, 3.0, 0.13, 0.46, 1.03]]
+windows_pairs [[0, -52.0, 5.2, 2.36, -51.0, 2.0, 0.26, -51.0, 3.0, 0.33, 0.85, 2.1], [1, -54.0, 8.0, 2.95, -53.0, 2.0, 0.35, -54.0, 1.0, 0.35, 1.34, 2.29], [0, -50.0, 4.0, 1.57, -50.5, 1.0, 0.24, -51.0, 2.0, 0.24, 0.34, 1.29], [1, -56.0, 8.0, 2.8, -51.0, 5.0, 0.68, -56.0, 0.0, 0.0, 5.17, 3.49], [0, -52.0, 15.1, 3.95, -53.0, 4.0, 0.69, -53.0, 5.1, 0.9, 0.25, 2.67], [1, -56.0, 2.0, 0.8, -53.0, 2.0, 0.25, -55.0, 1.0, 0.12, 1.29, 1.07], [0, -56.0, 0.6, 0.32, -55.0, 1.0, 0.14, -55.0, 0.0, 0.05, 0.21, 0.97], [1, -56.0, 1.6, 0.89, -55.0, 2.0, 0.16, -55.0, 0.0, 0.0, 0.54, 1.64]]
+windows_hold [['down', -54.0, 7.0, 2.98, -52.0, 3.0, 0.65, -54.0, 3.0, 0.5, 2.93, 2.0], ['right', -50.0, 6.0, 2.5, -49.0, 4.0, 0.62, -51.0, 2.0, 0.33, 1.88, 2.51], ['left', -54.0, 8.0, 5.49, -51.0, 3.0, 0.51, -54.0, 2.0, 0.28, 3.38, 3.7], ['right', -52.0, 8.0, 3.69, -48.0, 6.0, 0.59, -52.0, 1.1, 0.41, 3.42, 3.45], ['down', -54.0, 7.0, 1.64, -52.5, 2.1, 0.31, -54.0, 0.0, 0.0, 1.8, 1.32], ['left', -54.0, 7.2, 2.21, -53.0, 1.0, 0.24, -54.0, 0.0, 0.0, 1.54, 1.46], ['down', -47.0, 7.0, 4.02, -49.0, 2.9, 0.44, -54.0, 0.0, 0.0, 4.45, 4.02], ['left', -54.0, 8.0, 1.54, -51.5, 4.0, 0.51, -53.0, 1.0, 0.18, 1.85, 1.73], ['right', -52.0, 4.0, 2.45, -52.0, 4.0, 0.53, -53.0, 4.0, 0.5, 0.87, 1.9], ['down', -54.0, 0.0, 0.79, -53.0, 1.0, 0.26, -53.0, 0.0, 0.0, 0.41, 1.28], ['right', -54.0, 2.0, 1.35, -52.0, 3.3, 0.32, -53.0, 3.3, 0.32, 0.61, 1.68], ['left', -54.0, 2.0, 0.72, -53.0, 2.0, 0.21, -54.0, 0.1, 0.05, 0.95, 0.5], ['right', -54.0, 4.0, 2.53, -53.0, 2.0, 0.45, -53.0, 4.0, 0.63, 0.59, 2.1], ['down', -54.0, 2.0, 1.95, -53.5, 1.0, 0.21, -54.0, 1.0, 0.1, 0.7, 1.05], ['left', -58.0, 11.0, 3.63, -55.0, 5.0, 0.29, -57.0, 3.0, 0.08, 1.51, 2.23]]
+windows_paired [['down'], ['right'], ['down'], ['left'], ['down'], ['down'], ['down'], ['left'], ['down'], ['right'], ['down'], ['right'], ['down'], ['left'], ['down'], ['right'], ['down'], ['down'], ['down'], ['right']]

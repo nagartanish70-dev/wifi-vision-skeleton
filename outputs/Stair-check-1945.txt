@@ -1,0 +1,17 @@
+Automatic stair check  |  18 Dec 2026  |  PC local time
+
+The first walk after enabling the timing estimate produced two confirmed bursts 53.55 seconds apart. The expected directions follow the requested sequence. Exact arrival and pause times were not recorded.
+
+Expected     Burst        Estimate     Shape v2     Timing v1     Live map       Revised replay
+Downstairs   19:44:52     19:44:56     Unclear      Up            Up (wrong)     No arrow
+Upstairs     19:45:45     19:45:47     Down         Up            No arrow       No arrow
+
+The independent burst and estimate logs matched replay of the original code. The trace contains 1,753 samples with no recorded gaps. The main and adaptive counters both recorded zero matches. Neither detector is reliable enough to confirm a person's direction.
+
+In the first burst, beacon change rates were 52.8%, 17.1% and 0% across consecutive four-second windows. The stronger early changes shifted the timing estimate toward upstairs. The revised map requires at least 20% change in both halves of the timing window before timing alone can draw an arrow. This guard leaves the raw timing and shape estimates intact.
+In the second burst, change rates were 50.0%, 45.9% and 22.5%. Shape called downstairs and timing called upstairs. The map suppresses opposite estimates.
+
+Replaying 15 previous guided walks produced 12 correct arrows and three unclear results with both map versions. These recordings influenced development. With 10% of rows randomly omitted in 40 replays of each guided walk, the new guard also withheld seven previously correct arrows. These simulations measure sensitivity to missing samples and do not establish live accuracy.
+
+Original trace saved locally in history/stair-debug-1797603368538790589.json
+The separate context file preserves the live calls and expected order without changing the source.

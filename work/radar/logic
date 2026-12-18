@@ -1,0 +1,82 @@
+ const seconds=v=>Number.isFinite(v)?(Math.round(v*10)/10).toFixed(1)+' s':'—';
+ let playing=null, latestWalk=null, activity=null;
+ function write(id,value){
+  const n=el(id);
+  if(n.textContent!==value)n.textContent=value;
+ }
+ function radar(w,c,connected,inTest){
+  const b=c.passage, box=el('wcBurst');
+  box.hidden=!b;
+  activity=null;
+  if(!b){playing=null;return}
+  const guided=inTest&&w.phase==='walk';
+  const usable=connected&&!w.error;
+  const active=usable&&b.active&&(!w.running||(inTest&&c.passage_hits.length>0));
+  const rising=usable&&b.rising&&(!w.running||(inTest&&c.test_rising));
+  if(active||rising)activity={guided,hit:active,pc:inTest&&!guided};
+  const rate=usable?b.rate:null;
+  let state=!usable?'off':active?'hit':rising?'rise':!b.ready?'warm':'idle';
+  let hint=guided?'Upstairs route selected · Animation shows signal stages only.':
+    w.running?'Only activity after the cue counts toward this test.':'Wi-Fi activity can have other causes. Direction unknown.';
+  if(w.phase==='pc')hint='Seated check · Bursts here may be false alarms.';
+  const age=b.age===null?'':b.age<60?' · Last '+b.age+' s ago':' · Last '+Math.floor(b.age/60)+' min ago';
+  let total=inTest?'This test · '+burstText(c.passage_hits):
+    b.count+(b.count===1?' burst':' bursts')+' since start'+(connected?age:'');
+  let tag='STAIR RADAR · LIVE';
+  if(!usable){tag='STAIR RADAR · PAUSED';hint='Waiting for a fresh connection.'}
+  if(w.running||!usable||activity||playing?.number!==latestWalk?.number)playing=null;
+  if(playing){
+   const t=(performance.now()-playing.start)*.003;
+   const r=latestWalk;
+   if(t>=r.seconds)playing=null;
+   else{
+    const hit=r.passage?.[0];
+    state=hit!=null&&t>=hit&&t<hit+6?'hit':
+      r.rise!=null&&t>=r.rise&&t<(hit??r.rise+8)?'rise':'idle';
+    tag='RADAR · REPLAY ×3';
+    total='Walk #'+r.number+' · '+seconds(t)+' / '+seconds(r.seconds);
+    hint='Saved upstairs walk · Illustrative timing replay. Live alerts take priority.';
+   }
+  }
+  const up=guided||!!playing;
+  const title=state==='off'?'Signal unavailable':state==='warm'?'Collecting signal…':
+    state==='hit'?(up?'Upstairs walk · Burst detected':'Wi-Fi burst detected'):
+    state==='rise'?(up?'Upstairs walk · Activity rising':'Activity rising'):
+    playing?'Replaying walk':guided?'Listening for a burst':w.running?'Monitoring signal':'Watching the stairs';
+  box.dataset.state=state;
+  box.dataset.guided=String(up);
+  box.dataset.replay=String(!!playing);
+  write('wcModeTag',tag);
+  write('wcStatus',title);
+  write('wcHint',hint);
+  write('wcTotal',total);
+  el('wcLiveRate').hidden=!!playing;
+  write('wcRate',rate===null?'Waiting for fresh beacons':rate+'% of beacon readings changed in the last 8 s');
+  el('wcBar').style.width=(rate??0)+'%';
+  const r=inTest?{seconds:w.elapsed,rise:c.rise,passage:c.passage_hits,fresh:w.fresh,gaps:w.gaps}:latestWalk;
+  el('wcSummary').hidden=!r;
+  if(!r)return;
+  const burst=r.passage?.[0];
+  const lead=inTest?(burst==null?null:Math.max(0,w.elapsed-burst)):r.lead;
+  write('wcSummaryName',inTest?(guided?'Current walk':'Current PC check'):'Last walk #'+r.number+' · '+r.stamp);
+  write('wcDurationTitle',inTest?'Elapsed':'Duration');
+  write('wcDuration',seconds(r.seconds));
+  write('wcRise',seconds(r.rise));
+  write('wcConfirmed',seconds(burst));
+  write('wcLeadTitle',inTest?'Since burst':'Before stop');
+  write('wcLead',seconds(lead));
+  write('wcFresh',String(r.fresh??'—'));
+  write('wcGaps',String(r.gaps??'—'));
+  write('wcSource',inTest?(guided?'Timed from “Walk now”':'Timed from the start of the check'):
+   ((r.limited?'Limited data · ':'')+(r.passage_replay?'Burst and rise from replay':
+     (burst==null?'No live burst':'Burst logged live')+(r.rise_replay?' · Rise from replay':''))+
+     ' · Main '+hitText(r.main)+' · Adaptive '+hitText(r.relative)+(r.replay?' (replay)':'')));
+  el('wcReplay').hidden=!!w.running||!r.seconds;
+  el('wcReplay').disabled=!usable||!!activity;
+  write('wcReplay',playing?'Back to live':'Replay on radar');
+ }
+ el('wcReplay').onclick=()=>{
+  if(!current||current.running||!latestWalk||activity||el('wcReplay').disabled)return;
+  playing=playing?null:{number:latestWalk.number,start:performance.now()};
+  compare(current,false);
+ };

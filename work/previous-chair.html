@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chair test · WiFi Vision</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#eff9fc;background:#071219;font:16px/1.45 system-ui,sans-serif;color-scheme:dark;--cue:#72ead2;--panel:#0c282b}
+body[data-step=stand]{--cue:#ffd182;--panel:#2c251c}
+main{max-width:1150px;width:94%;margin:auto;padding:3vh 0;text-align:center}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:3vh}a,footer{color:#adbfcc;font-size:14px}
+section{background:var(--panel);padding:clamp(16px,4vh,46px) 14px;border:1px solid color-mix(in srgb,var(--cue) 35%,transparent);border-radius:26px}
+#phase{font-weight:700;letter-spacing:2px;color:var(--cue);font-size:clamp(14px,2vw,26px)}
+h1{margin:3vh 0 1vh;font-size:clamp(36px,9vw,110px);line-height:1.04;letter-spacing:-.045em;color:var(--cue)}
+#clock{font-size:min(23vh,32vw);font-variant-numeric:tabular-nums;line-height:1.15;font-weight:700}
+p{font-size:clamp(17px,2.8vw,32px);margin:2vh auto;max-width:38em}
+#next{font-size:clamp(15px,2.2vw,24px);color:#cedee6}
+progress{accent-color:var(--cue);width:85%;height:14px}
+button{background:var(--cue);color:#071219;border:0;border-radius:12px;font:700 18px system-ui;padding:15px 28px;margin:2vh 0;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+#stop{background:transparent;color:#dedfe3;border:1px solid #67848f;font-size:15px;padding:9px 20px}
+footer{margin-top:3vh}
+table{margin:2vh auto;width:min(100%,620px);border-collapse:collapse}
+th,td{padding:9px 4px;border-bottom:1px solid #355255}
+td[data-ok=yes]{color:#72ead2}td[data-ok=no]{color:#ffa597}td[data-ok=unknown]{color:#ffd182}
+[hidden]{display:none!important}
+@media(max-height:570px){main{padding:6px 0}header,footer{margin:4px 0}section{padding:6px}h1{font-size:min(12vh,10vw);margin:4px}p{margin:5px;font-size:18px}#clock{font-size:20vh}}
+</style></head>
+<body><main>
+<header><b>WiFi Vision / Chair test</b><a href="/details">Back to skeleton</a></header>
+<section>
+<div id="phase">4 ROUNDS · SILENT</div>
+<h1 id="cue" aria-live="assertive">Sit and stand</h1>
+<div id="clock" hidden></div>
+<p id="hint">Begin seated. Follow each instruction for 9 seconds. Keep the chair in place and the screen visible.</p>
+<progress id="bar" max="1" value="0" hidden aria-label="Time remaining in this step"></progress>
+<div id="next">5 seconds to get ready, then 72 seconds of testing.</div>
+<table id="report" hidden><thead><tr><th>Round</th><th>When seated</th><th>When standing</th></tr></thead><tbody id="results"></tbody></table>
+<button id="start" disabled>Start silent test</button>
+<button id="stop" hidden>Stop test</button>
+</section>
+<footer><span id="link">Checking sensor…</span><span>On-screen instructions only · No sound</span><a href="/">Room monitor</a></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+let mode='idle',index=-1,deadline=0,latest=null,answers=[],timer,seq=0;
+const running=()=>mode==='run';
+function cue(text){if(el('cue').textContent!==text)el('cue').textContent=text}
+function controls(){
+ el('start').hidden=running();
+ el('start').disabled=!latest;
+ el('stop').hidden=!running()&&mode!=='paused';
+ el('clock').hidden=el('bar').hidden=!running();
+ el('report').hidden=mode!=='done';
+}
+function beginStep(i,now){
+ index=i;
+ const stand=i%2===1;
+ const prep=i<0;
+ deadline=now+(prep?5000:9000);
+ document.body.dataset.step=stand?'stand':'sit';
+ el('phase').textContent=prep?'GET READY':'ROUND '+(1+Math.floor(i/2))+' OF 4';
+ cue(prep?'GET SEATED':stand?'STAND UP':'SIT DOWN');
+ el('hint').textContent=prep?'Sit in your chair and face the screen.':stand?'Stay standing beside the chair.':'Stay seated in your chair.';
+ el('next').textContent=i===7?'Last step · Results next':stand?'Next · Sit down':prep?'First step · Stay seated':'Next · Stand up';
+}
+function pause(reason){
+ if(!running())return;
+ mode='paused';cue('Paused');
+ el('hint').textContent=reason;
+ el('next').textContent='Resume to repeat this step from the beginning.';
+ el('start').textContent='Resume';controls();
+}
+function finish(){
+ mode='done';document.body.dataset.step='done';
+ el('phase').textContent='4 ROUNDS COMPLETE';cue('All done');
+ const right=answers.filter((x,i)=>x===(i%2?'Standing':'Sitting')).length;
+ const unknown=answers.filter(x=>x==='Uncertain').length;
+ el('hint').textContent=right+' correct · '+unknown+' uncertain · '+(8-right-unknown)+' wrong';
+ el('next').textContent='Final Wi-Fi estimate for each instruction';
+ const body=el('results');body.replaceChildren();
+ for(let n=0;n<4;n++){
+  const row=body.insertRow();row.insertCell().textContent=n+1;
+  for(let j=0;j<2;j++){
+   const v=answers[2*n+j],cell=row.insertCell();
+   cell.textContent=v;
+   cell.dataset.ok=v==='Uncertain'?'unknown':v===(j?'Standing':'Sitting')?'yes':'no';
+  }
+ }
+ el('start').textContent='Test again';controls();
+}
+function tick(){
+ if(!running())return;
+ const now=performance.now();
+ if(document.hidden||!latest||now-latest.at>1100||now-deadline>600){
+  pause('Keep the test visible and wait for live Wi-Fi.');return;
+ }
+ if(now>=deadline){
+  if(index>=0)answers.push(latest.pose);
+  if(index===7){finish();return}
+  beginStep(index+1,now);
+ }
+ el('clock').textContent=Math.ceil((deadline-now)/1000)+'s';
+ el('bar').value=(deadline-now)/(index<0?5000:9000);
+}
+el('start').onclick=()=>{
+ if(!latest||running())return;
+ if(mode!=='paused'){answers=[];index=-1}
+ mode='run';beginStep(index,performance.now());controls();tick();
+};
+el('stop').onclick=()=>{
+ mode='idle';answers=[];cue('Test stopped');el('phase').textContent='SILENT CHAIR TEST';
+ el('hint').textContent='Sit down before starting again.';
+ el('next').textContent='Four rounds of 9 seconds sitting and 9 seconds standing.';
+ el('start').textContent='Start silent test';controls();
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause('The test tab was hidden.')});
+async function poll(){
+ try{
+  const response=await fetch('/api/room',{cache:'no-store',signal:AbortSignal.timeout(1000)});
+  if(!response.ok)throw Error();
+  const data=await response.json(),c=data.chair;
+  const reason=data.test?.running?'Finish the walking test first.':!c?.trained?'Chair model unavailable.':!c.ready||data.error?'Waiting for Wi-Fi…':'';
+  latest=reason?null:{at:performance.now(),pose:c.posture};
+  el('link').textContent=reason||'Live Wi-Fi · Chair model ready';
+ }catch{latest=null;el('link').textContent='Reconnecting to the sensor…'}
+ if(!latest)pause('Waiting for the chair sensor.');
+ controls();setTimeout(poll,220);
+}
+setInterval(tick,60);poll();
+</script></body></html>

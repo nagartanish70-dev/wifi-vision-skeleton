@@ -1,0 +1,96 @@
+"""Experimental second detector. Never increments the main route counter."""
+from collections import Counter, deque
+from datetime import datetime
+import json
+from route_match import StairPattern
+
+
+def accepted(model, t, cue):
+    # Ignore decisions based on dips before the onscreen cue.
+    return model.matched and any(
+        d[-1] == 'match' and t-d[0] >= cue for d in model.decisions)
+
+
+def reason_for(data):
+    r=data['result']
+    if r['reason']!='Stopped':
+        return r['reason']
+    if r['limited']:
+        return 'Limited data'
+    if r['matches']:
+        return 'Dip and recovery'
+    after=[d for row,d in zip(data['rows'],data['decisions']) if row[0]>=data['cue']]
+    gates=Counter(d[0] for d in after)
+    reasons=Counter(c[-1] for row,d in zip(data['rows'],data['decisions'])
+                    for c in d[2] if row[0]-c[0]>=data['cue'])
+    if reasons['cooldown']:return 'Repeat suppressed'
+    if reasons['weak recovery']:return 'Weak recovery'
+    if reasons['sparse recovery']:return 'Too few updates'
+    if gates['dip queued']:return 'Stopped before decision'
+    if gates['driver did not support dip'] or gates['unstable baseline']:
+        return ('Driver check failed' if gates['driver did not support dip']>=gates['unstable baseline']
+                else 'Unstable baseline')
+    return 'No qualifying dip'
+
+
+class Compare:
+    def __init__(self,folder,walks):
+        self.walks=walks
+        self.shadow=self.model()
+        self.recent=deque(maxlen=12)
+        self.total=0
+        self.begin()
+        for path in sorted(folder.glob('guided-stair-*.json')):
+            try:
+                data=json.loads(path.read_text())
+                if data['link']!=self.shadow.link or data['schema']!='guided-stair-v1':
+                    continue
+                self.add(data)
+            except (OSError,IndexError,KeyError,TypeError,ValueError,OverflowError) as exc:
+                print('Could not load stair summary',path.name,exc,flush=True)
+
+    def model(self):
+        return StairPattern(self.walks,require_counter=True,relative_driver=True)
+
+    def begin(self):
+        self.main_hits=[]
+        self.extra_hits=[]
+
+    def replay(self,data):
+        m=self.model()
+        hits=[]
+        breaks=iter(data.get('gaps',[]))
+        gap=next(breaks,None)
+        for (t,*values),(_,counter) in zip(data['rows'],data['counters'],strict=True):
+            while gap and gap[0]<=t:
+                m.reset()
+                gap=next(breaks,None)
+            m.observe(t,values,counter)
+            if accepted(m,t,data['cue']):
+                hits.append(round(t-data['cue'],2))
+        return hits
+
+    def add(self,data):
+        live='relative_hits' in data
+        hits=data['relative_hits'] if live else self.replay(data)
+        r=data['result']
+        entry=dict(number=self.total+1,stamp=datetime.fromtimestamp(data['start_unix']).strftime('%d %b · %H:%M'),
+                   seconds=r['seconds'],fresh=r['fresh'],main=data['hits_after_cue'],
+                   relative=hits,replay=not live,limited=r['limited'],reason=reason_for(data))
+        self.recent.appendleft(entry)
+        self.total+=1
+
+    def observe(self,t,values,counter,main,cue):
+        self.shadow.observe(t,values,counter)
+        if cue is not None and t>=cue:
+            for m,hits in ((main,self.main_hits),(self.shadow,self.extra_hits)):
+                if accepted(m,t,cue):
+                    hits.append(round(t-cue,2))
+
+    def state(self,t):
+        m=self.shadow
+        age=int(t-m.events[0][0]) if m.events else None
+        return dict(total=self.total,recent=list(self.recent),main_hits=list(self.main_hits),
+                    relative_hits=list(self.extra_hits),relative_count=m.count,age=age,
+                    active=bool(age is not None and age<6 and m.rows and
+                                t-m.rows[-1][0]<1.25 and m.events[0][0]>=m.rows[0][0]))

@@ -1,0 +1,66 @@
+"""Read-only replay of the Wi-Fi burst detector on the stair link."""
+from datetime import datetime
+from random import Random
+from statistics import median
+from evaluate_recovery import HISTORY, REFERENCES, continuous, read
+from flexible import Passage, recorded_hits, replay
+from walk_compare import Compare
+
+
+def stress(g,loss):
+    rng=Random(451)
+    trials=0
+    for _ in range(20):
+        pairs=[(r,c) for r,c in zip(g['rows'],g['counters'],strict=True) if rng.random()>=loss]
+        trials+=bool(recorded_hits(dict(g,rows=[r for r,c in pairs],counters=[c for r,c in pairs])))
+    return trials
+
+
+def main():
+    refs=[read(HISTORY/f'stairs-{n}.json') for n in REFERENCES]
+    link=refs[0]['link']
+    walks=[g for p in sorted(HISTORY.glob('guided-stair-*.json')) if (g:=read(p))['link']==link]
+    pc=[g for p in sorted(HISTORY.glob('pc-control-*.json')) if (g:=read(p))['link']==link]
+    compare=Compare(HISTORY,refs)
+    print('Wi-Fi burst evaluation   |   '+Passage.method)
+    print('The first seven walks informed the thresholds. Results measure replay fit only.')
+    print('Times in seconds after Walk now. Main uses the saved live result.')
+    print('Adaptive and Burst use replay. Loss columns show detections out of 20')
+    print('when randomly discarding 5% or 10% of the same samples.\n')
+    print('Walk     End     Main   Adaptive    Burst    5%   10%')
+    def fmt(hits):
+        return f'{hits[0]:.2f}' if hits else '—'
+    times=[]
+    for i,g in enumerate(walks,1):
+        hits=recorded_hits(g)
+        if hits: times.append(hits[0])
+        print(f"{i:4} {g['end']-g['cue']:7.2f} {fmt(g['hits_after_cue']):>8} {fmt(compare.replay(g)[0]):>10} {fmt(hits):>8} {stress(g,.05):5} {stress(g,.10):5}")
+    if times:print(f'\nBurst on {len(times)}/{len(walks)} walks. Median delay {median(times):.2f} s.')
+    for i,g in enumerate(pc,1):
+        print(f"PC check {i} ({g['end']:.1f} s), {len(recorded_hits(g))} bursts.")
+    sources=sorted(HISTORY.glob('stair-debug-*.json'))+sorted((HISTORY.parent.parent/'work/stair-audit').glob('counters-*.json'))
+    streams=continuous(sources,link)
+    print('\nContinuous replay with no start or stop cues sent to the detector.')
+    print('Overlapping captures are merged. Each separate stream starts cold.')
+    print('Captured minutes',round(sum(r[-1][0]-r[0][0] for r,_ in streams)/60,2))
+    print('Walk windows fully covered', [i for i,g in enumerate(walks,1)
+          if any(r[0][0]<=g['start_unix']+g['cue'] and r[-1][0]>=g['start_unix']+g['end'] for r,_ in streams)])
+    print('Likely descents use the 15 seconds before Start based on reported routine.')
+    print('No exact descent times are available. Other events have unknown causes.\n')
+    for rows,gaps in streams:
+        for t, onset in replay(rows,gaps):
+            label='Unlabelled'
+            for i,g in enumerate(walks,1):
+                dt=t-g['start_unix']
+                if g['cue']<=onset-g['start_unix'] and dt<=g['end']:
+                    label=f"Walk {i}, +{dt-g['cue']:.2f} s"
+                elif -15<=dt<0 and not g['prepare']:
+                    label=f'Likely descent, {-dt:.1f} s before Start {i}'
+            for i,g in enumerate(pc,1):
+                if 0<=t-g['start_unix']<=g['end']:label=f'PC check {i}'
+            print(datetime.fromtimestamp(t).strftime('%d %b %H:%M:%S'),label)
+    print('\nThese beacon changes alone cannot establish a person, direction or floor.')
+
+
+if __name__=='__main__':
+    main()

@@ -1,0 +1,65 @@
+STAIR MONITOR | ADAPTIVE RECOVERY | 18 DECEMBER 2026, IST
+
+Adaptive runs alongside Main on the PC and phone. Only Main drives the avatar
+and the primary counter. All existing test files retain their original values.
+
+Times below are seconds after the Walk now cue. Main was recorded live.
+Adaptive results are replays on the five walks that informed the rule.
+
+Test    Duration    Main       Adaptive   How Adaptive reached the decision
+1       20.1 s      17.10 s    15.56 s    Driver relative to recent median
+2       24.2 s      Miss       Miss       No qualifying dip and recovery
+3       26.1 s      Miss       14.64 s    Driver relative to recent median
+4       27.1 s      17.89 s    17.89 s    Standard recovery
+5       27.8 s      Miss       16.58 s    Strong late recovery
+
+Rule comparison                      Guided hits    Outside timed walks
+Main, fixed 65%                       2 / 5          1
+Main with a flat 55%                  3 / 5          2
+Previous relative driver              3 / 5          2
+Main with adaptive recovery alone     3 / 5          1
+Adaptive with stricter relative check 4 / 5          1
+
+The guided column replays complete saved trials independently. The outside
+column comes from continuous replay across 1,687.68 seconds of non-overlapping
+recorded intervals, including Tests 2 through 5. Test 1 has its own file.
+The recordings include unlabelled activity and uneven beacon updates.
+An extra event is not proof of a false alarm. There is no verified quiet-time
+denominator. All methods counted the 17:42:40 event outside the marked walks.
+The flat 55% rule also counted 17:38:13. The old relative rule also counted
+17:33:10. These two extra events did not trigger Adaptive.
+
+Test 5 sustained a 1 dB rise on only 56.1% of fresh recovery readings.
+Adaptive retains the 0.75 dB minimum mean gain. It relaxes the duration
+requirement only when the second half of recovery is strong and well sampled.
+If the driver supports a dip only relative to its own rolling median, the rule
+instead requires 1 dB mean gain and 65% sustained recovery.
+
+A stress test dropped random rows from each walk using 20 fixed seeds.
+With 5% loss, Adaptive still matched Test 5 in 18 of 20 replays. With 10%
+loss, it matched 16 of 20. Tests 1, 3, 4 matched in all replays, Test 2 in none.
+These variations are software checks on the same trials, not new walks.
+
+For a prospective check, leave the rules fixed during new walks. Also compare
+known quiet periods, room-only movements and actual descents before trusting
+a direction estimate. A radio pattern alone cannot confirm someone is upstairs.
+
+RAW REPLAY RESULTS
+Test 1 Stopped limited False {'main': [(1, 17.1)], 'flat55': [(1, 17.1)], 'relative': [(1, 15.56)], 'adaptive_main': [(1, 17.1)], 'adaptive': [(1, 15.56)]}
+Test 2 Stopped limited False {'main': [], 'flat55': [], 'relative': [], 'adaptive_main': [], 'adaptive': []}
+Test 3 Stopped limited False {'main': [], 'flat55': [], 'relative': [(3, 14.64)], 'adaptive_main': [], 'adaptive': [(3, 14.64)]}
+Test 4 Stopped limited False {'main': [(4, 17.89)], 'flat55': [(4, 17.89)], 'relative': [(4, 17.89)], 'adaptive_main': [(4, 17.89)], 'adaptive': [(4, 17.89)]}
+Test 5 Stopped limited False {'main': [], 'flat55': [(5, 16.58)], 'relative': [], 'adaptive_main': [(5, 16.58)], 'adaptive': [(5, 16.58)]}
+10 files, non-overlapping seconds 1687.68
+Guided windows fully covered: [2, 3, 4, 5]
+Continuous replay. Outside events are unlabelled.
+main [(4, 17.89), ('outside', '18 Dec 17:42:40')]
+flat55 [('outside', '18 Dec 17:38:13'), (4, 17.89), (5, 16.58), ('outside', '18 Dec 17:42:40')]
+relative [(3, 14.64), ('outside', '18 Dec 17:33:10'), (4, 17.89), ('outside', '18 Dec 17:42:40')]
+adaptive_main [(4, 17.89), (5, 16.58), ('outside', '18 Dec 17:42:40')]
+adaptive [(3, 14.64), (4, 17.89), (5, 16.58), ('outside', '18 Dec 17:42:40')]
+Test 1 adaptive matches in 20 replays at 5% and 10% random row loss: [20, 20]
+Test 2 adaptive matches in 20 replays at 5% and 10% random row loss: [0, 0]
+Test 3 adaptive matches in 20 replays at 5% and 10% random row loss: [20, 20]
+Test 4 adaptive matches in 20 replays at 5% and 10% random row loss: [20, 20]
+Test 5 adaptive matches in 20 replays at 5% and 10% random row loss: [18, 16]

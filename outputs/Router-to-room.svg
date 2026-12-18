@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 660 354" role="img" aria-labelledby="wcHouseTitle wcHouseDesc" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#eaf5fc">
+ <style>.mapInk{color:#68efd5}.mapFlow{display:none}</style>
+ <title id="wcHouseTitle">From the PC room to the stairs</title>
+ <desc id="wcHouseDesc">Leave the PC room facing the terrace. Turn left and cross to the stairwell door. Turn left inside before the stairs going up. Follow the railing on your right, turn right by the plants and cross the flat space toward the wall. Turn right again to face down the stairs. The router location below is approximate.</desc>
+ <defs>
+  <pattern id="wcTile" x="0" y="0" width="38" height="38" patternUnits="userSpaceOnUse">
+   <rect width="38" height="38" fill="#12313c"/>
+   <path d="M38 0H0V38" stroke="#244551" fill="none"/>
+   <path d="M19 12l7 7-7 7-7-7z" fill="none" stroke="#1d3e49"/>
+  </pattern>
+  <pattern id="wcTreads" width="68" height="13" patternUnits="userSpaceOnUse"><rect width="68" height="13" fill="#1f4455"/><path d="M0 1H68" stroke="#548296" stroke-width="2"/></pattern>
+  <g id="wcPlant">
+   <circle r="13" fill="#0b242d" stroke="#335e67" stroke-width="2"/>
+   <ellipse cy="-5" rx="4" ry="7" fill="#4f9788" transform="rotate(30)"/>
+   <ellipse cy="-5" rx="4" ry="7" fill="#65b897" transform="rotate(138)"/>
+   <ellipse cy="-5" rx="4.5" ry="7" fill="#408476" transform="rotate(250)"/>
+   <circle r="3" fill="#98cfaf"/>
+  </g>
+  <g id="wcPin"><circle r="7" fill="#0b2130" stroke="currentColor" stroke-width="2.6"/><circle r="2.6" fill="currentColor"/></g>
+  <path id="wcTrail" d="M242 39V216Q242 226 252 226H326Q336 226 336 216V110Q336 100 346 100H459Q469 100 469 110V297" pathLength="100"/>
+ </defs>
+ <rect width="660" height="354" rx="13" fill="#081c29"/>
+ <path d="M375 80V14H642V146H375V120" fill="url(#wcTile)" stroke="#507686" stroke-width="2"/>
+ <path d="M375 80V65H271V81H208V265H375V120" fill="#17404c" stroke="#557788" stroke-width="2"/>
+ <path d="M375 146H642V335H375Z" fill="#112e44" stroke="#537287" stroke-width="2"/>
+ <path d="M375 335V120M375 146H447M491 146H642M375 80V65H271M208 80V265H375" fill="none" stroke="#7896a7" stroke-width="4"/>
+ <path d="M491 146A44 44 0 0 1 447 190M375 120A40 40 0 0 0 415 80" stroke-dasharray="3 3" stroke="#8caec2" fill="none"/>
+ <path d="M447 146V190M375 80H415" stroke="#eab081" stroke-width="4" stroke-linecap="round"/>
+ <use xlink:href="#wcPlant" transform="translate(615 42) scale(.8)"/>
+ <use xlink:href="#wcPlant" transform="translate(615 71) scale(.8)"/>
+ <text x="493" y="46" font-size="18" text-anchor="middle">Open terrace</text>
+ <text x="361" y="37" font-size="14" text-anchor="end">Stairwell door</text>
+ <path d="M362 33H375V65" fill="none" stroke="#98b7c8" stroke-width="1.5"/>
+ <rect x="277" y="79" width="34" height="42" rx="1" fill="#b3c9d6"/>
+ <path d="M285 79V121M294 79V121M303 79V121" stroke="#617f94" stroke-width="2"/>
+ <path d="M277 135V199H305V135" fill="none" stroke="#a3bdc8" stroke-width="3"/>
+ <use xlink:href="#wcPlant" transform="translate(291 186) scale(.72)"/>
+ <rect x="216" y="82" width="52" height="117" fill="url(#wcTreads)" stroke="#7394aa" stroke-width="1.5"/>
+ <path d="M216 202H268" stroke="#99bdcc" stroke-width="3"/>
+ <g fill="#c0d7e2" font-size="17" text-anchor="end">
+  <text x="166" y="141">Steps down</text>
+  <path d="M174 135H209M289 270V239" fill="none" stroke="#7499a9" stroke-width="1.6"/>
+  <text x="289" y="287" text-anchor="middle" font-size="15">Flat stretch</text>
+ </g>
+ <rect x="18" y="14" width="185" height="50" rx="7" fill="#102937" stroke="#628296" stroke-dasharray="4 4"/>
+ <text x="33" y="36" font-size="16">Airtel router</text>
+ <text x="33" y="55" font-size="14" fill="#abcbdc">Downstairs</text>
+ <path d="M203 39H231" stroke="#7297a7" stroke-dasharray="4 4"/>
+ <g transform="translate(133 -139) scale(.66)" stroke-linecap="round">
+
+   <rect x="39" y="278" width="42" height="14" rx="3" fill="#294759" stroke="#b2ced8" stroke-width="1.8"/>
+   <path d="M42 278v-14m36 14v-14" stroke="#b2ced8" stroke-width="2"/>
+   <path d="M47 285h2m4 0h2m-7-20q12-10 24 0m-19 5q7-6 14 0" stroke="#8de6c9" stroke-width="2.4" fill="none"/>
+  </g>
+
+ <text x="505" y="171" font-size="16">Room door</text>
+ <text x="518" y="228" font-size="20">PC room</text>
+ <g transform="translate(274 83) scale(.63)" stroke-linecap="round" stroke-linejoin="round">
+
+   <rect x="189" y="247" width="97" height="76" rx="5" fill="#375c70" stroke="#7f9db1" stroke-width="2"/>
+   <rect x="213" y="258" width="50" height="31" rx="3" fill="#081d2e" stroke="#a7cedb" stroke-width="2"/>
+   <rect x="217" y="262" width="42" height="23" rx="1" fill="#4996aa"/>
+   <path d="M223 268l5 5-5 5m11 0h8" fill="none" stroke="#cdf3ec" stroke-width="2"/>
+   <path d="M238 289v7m-10 0h20" stroke="#bbdbe0" stroke-width="3"/>
+   <rect x="212" y="302" rx="2" width="53" height="11" fill="#162f41" stroke="#9fbcca"/>
+   <path d="M218 307h40" stroke="#95c1d1" stroke-dasharray="2 3"/>
+   <rect x="266" y="260" width="14" height="24" rx="2" fill="#092638" stroke="#6395a6"/>
+   <circle cx="273" cy="266" r="2" fill="#70e6c9"/>
+   <path d="M273 259v-15m-6 15v-15" stroke="#a7cbd7" stroke-width="2"/>
+   <g transform="translate(348 330) rotate(-12)"><rect x="-16" y="-14" width="32" height="28" rx="7" fill="#294859" stroke="#7898ab"/><rect x="-15" y="10" width="30" height="7" rx="3" fill="#80a1aa"/></g>
+  </g>
+
+ <path d="M390 316H464" stroke="#547081"/>
+ <text x="427" y="330" text-anchor="middle" fill="#c0d7e2" font-size="14">PC desk</text>
+ <g fill="none" stroke-linecap="round">
+  <use xlink:href="#wcTrail" stroke="#081c29" stroke-width="7"/>
+  <g class="mapInk" stroke="currentColor" stroke-width="3.3">
+   <path d="M242 39V82" stroke-dasharray="4 6"/>
+   <path d="M242 82V216Q242 226 252 226H326Q336 226 336 216V110Q336 100 346 100H459Q469 100 469 110V297"/>
+  </g>
+  <use xlink:href="#wcTrail" class="mapFlow" stroke="#fff" stroke-width="3"/>
+  <g class="mapInk" stroke="currentColor" stroke-width="3.4">
+   <use xlink:href="#wcPin" x="242" y="39"/><use xlink:href="#wcPin" x="469" y="297"/>
+   <g transform="translate(242 146) rotate(90)"><path class="mapArrow" transform="rotate(180)" d="M-5-5L1 0l-6 5"/></g>
+   <g transform="translate(289 226) rotate(0)"><path class="mapArrow" transform="rotate(180)" d="M-5-5L1 0l-6 5"/></g>
+   <g transform="translate(336 156) rotate(-90)"><path class="mapArrow" transform="rotate(180)" d="M-5-5L1 0l-6 5"/></g>
+   <g transform="translate(410 100) rotate(0)"><path class="mapArrow" transform="rotate(180)" d="M-5-5L1 0l-6 5"/></g>
+   <g transform="translate(469 214) rotate(90)"><path class="mapArrow" transform="rotate(180)" d="M-5-5L1 0l-6 5"/></g>
+  </g>
+ </g>
+ <g text-anchor="middle" font-size="16" font-weight="700" class="mapInk">
+  <circle cx="469" cy="100" r="11.5" fill="#092130" stroke="currentColor" stroke-width="2.3"/>
+  <text x="469" y="105.5" fill="#e7faff" id="wcTurn1">1</text>
+  <text x="469" y="81" fill="currentColor" id="wcTurnLabel1">Left</text>
+  <circle cx="336" cy="100" r="11.5" fill="#092130" stroke="currentColor" stroke-width="2.3"/>
+  <text x="336" y="105.5" fill="#e7faff" id="wcTurn2">2</text>
+  <text x="336" y="81" fill="currentColor" id="wcTurnLabel2">Left</text>
+  <circle cx="336" cy="226" r="11.5" fill="#092130" stroke="currentColor" stroke-width="2.3"/>
+  <text x="336" y="231.5" fill="#e7faff" id="wcTurn3">3</text>
+  <text x="336" y="257" fill="currentColor" id="wcTurnLabel3">Right</text>
+  <circle cx="242" cy="226" r="11.5" fill="#092130" stroke="currentColor" stroke-width="2.3"/>
+  <text x="242" y="231.5" fill="#e7faff" id="wcTurn4">4</text>
+  <text x="242" y="257" fill="currentColor" id="wcTurnLabel4">Right</text>
+ </g>
+ <text x="24" y="298" fill="#8decd9" font-size="16" letter-spacing="1.2" id="wcFrom">FROM THE ROOM</text>
+ <text x="24" y="321" font-size="15" fill="#c4dae6" id="wcFromHint">Face the terrace first</text>
+ <text x="351" y="320" text-anchor="end" font-size="15" fill="#9dbdcd">Not to scale</text>
+</svg>

@@ -1,0 +1,60 @@
+<style>
+#walkPanel{margin:14px 0;padding:18px 20px;border:1px solid #34645e;background:linear-gradient(105deg,#0e2d30,#111e2c);border-radius:16px;color:#edf9fb}
+#walkPanel[hidden],#walkPanel [hidden]{display:none!important}
+#walkPanel .walkRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+#walkPanel .walkHead{font-size:11px;color:#78dec9;font-weight:750;letter-spacing:1.6px}
+#walkPanel strong{display:block;font-size:clamp(21px,3vw,30px);line-height:1.3;margin:5px 0;font-variant-numeric:tabular-nums}
+#walkPanel small,#walkPanel label{color:#bdd2dc;font-size:14px;line-height:1.5}
+#walkPanel button{font:700 16px system-ui;min-width:166px;width:auto;min-height:50px;padding:12px 20px;border:none;border-radius:10px;color:#092729;background:#75ead0;cursor:pointer}
+#walkPanel button:disabled{opacity:.55}
+#walkPanel button.stop{background:#ffbf85;color:#301b0c}
+#walkPanel input{width:17px;height:17px;vertical-align:middle;accent-color:#75ead0}
+#walkPanel label{display:block;margin-top:9px}
+#walkResult{border-top:1px solid #315153;padding-top:10px;margin-top:12px;color:#9adfcf;font-size:14px}
+#walkError{color:#ffd393}
+@media(max-width:600px){#walkPanel button{width:100%}#walkPanel{padding:14px}}
+</style>
+<section id="walkPanel" hidden>
+ <div class="walkRow">
+  <div><div class="walkHead">STAIR TEST · DOWNSTAIRS → PC</div>
+   <strong id="walkCue">Ready to record</strong>
+   <small id="walkTip"></small>
+   <label id="walkDelay"><input type="checkbox" id="walkPrep"> Give me 45 extra seconds to get downstairs</label>
+  </div>
+  <button type="button" id="walkButton">Start test</button>
+ </div>
+ <div id="walkResult" hidden></div><div id="walkError" role="status"></div>
+</section>
+<script>
+const stairUI=(()=>{
+ const el=id=>document.getElementById(id),panel=el('walkPanel'),btn=el('walkButton');
+ let current=null,sending=false,issue='',blocked=false;
+ function paint(w,offline=false){
+  if(!w){panel.hidden=true;current=null;return}
+  if(current?.id!==w.id)issue='';
+  current=w;panel.hidden=false;
+  const running=w.running,prep=w.phase==='prepare',still=w.phase==='still';
+  el('walkCue').textContent=offline?'Reconnecting…':w.error?'Recording needs saving':!running?'Ready to record':prep?'Get downstairs · '+w.seconds+' s':still?'Stay still · '+w.seconds+' s':'Walk now · '+w.seconds+' s';
+  el('walkTip').textContent=offline?'Waiting for the PC. The timer runs on the PC.':!running?'Start beside the router. Stay still for 15 seconds, then walk upstairs.':prep?'Reach the router before the still period.':still?'Stand beside the router until Walk now appears.':'Stop once safely at the PC. Auto-save after 3 minutes of walking.';
+  el('walkDelay').hidden=running;
+  btn.textContent=sending?'Please wait…':w.error?'Retry save':running?'Stop & save':w.saved?'Start next test':'Start test';
+  btn.classList.toggle('stop',running);btn.disabled=offline||sending||(!running&&blocked);
+  const r=w.last;el('walkResult').hidden=!r;
+  if(r)el('walkResult').textContent='Last test · '+w.saved+' saved this session · '+r.seconds+' s walking · '+r.matches+' route match'+(r.matches===1?'':'es')+(r.reason==='Stopped'?'':' · '+r.reason)+(r.limited?' · Limited data':'');
+  el('walkError').textContent=w.error||issue||(!running&&blocked?'Waiting for the stair Wi-Fi link.':'');
+ }
+ btn.onclick=async()=>{
+  if(!current||sending)return;
+  const action=current.running?'stop':'start',id=current.id;
+  sending=true;issue='';paint(current);
+  try{
+   const res=await fetch('WALK_ENDPOINT/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,delay:el('walkPrep').checked?45:0}),signal:AbortSignal.timeout(6000)});
+   const data=await res.json();
+   if(!res.ok)throw Error(data.error||'Check the current timer.');
+   paint(data);
+  }catch(e){issue=e.message}
+  finally{sending=false;paint(current)}
+ };
+ return {update(s){blocked=!s?.link_match||!s?.ready||!!s?.error;paint(s?.walk)},offline(){paint(current,true)}};
+})();
+</script>

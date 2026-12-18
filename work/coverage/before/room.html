@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WiFi Vision · Room monitor</title>
+<style>
+:root{color-scheme:dark;--ink:#edf6f5;--muted:#a0b4bb;--edge:#273941;--accent:#68e6c6;--panel:#111e24;--gold:#ffca83}
+*{box-sizing:border-box}
+body{margin:0;background:#081216;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{width:min(100% - 36px,1020px);margin:auto;padding:22px 0 32px}
+header,.row,.controls,.meter,.chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.6px}
+.icon{display:flex;gap:3px;align-items:center;height:26px}
+.icon i{display:block;width:4px;height:9px;border-radius:4px;background:var(--accent)}
+.icon i:nth-child(2){height:16px}.icon i:nth-child(3){height:25px}.icon i:nth-child(4){height:13px}
+a{color:var(--muted);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+section{border:1px solid var(--edge);background:var(--panel);padding:clamp(17px,3vw,30px);border-radius:18px}
+#hero{background:linear-gradient(110deg,#10252a,#0d1f25);border-color:#274e51}
+#hero.walk{background:#10372f;border-color:var(--accent)}
+#hero.hold{background:#262519;border-color:#796038}
+.tag{color:var(--accent);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
+#link{color:var(--muted);font-size:13px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(36px,6.5vw,72px);line-height:1.08;letter-spacing:-.045em;margin:17px 0 10px;font-weight:670}
+.running h1{font-size:clamp(54px,9vw,104px)}
+#instruction{color:#c5d7dc;font-size:clamp(15px,1.9vw,18px);max-width:740px}
+#clock{font-size:clamp(38px,6vw,72px);font-variant-numeric:tabular-nums;color:var(--accent)}
+.controls{justify-content:flex-start;margin-top:22px;gap:18px}
+button{font:inherit;font-weight:650;background:var(--accent);color:#09201d;border:0;border-radius:10px;padding:12px 20px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:hover:enabled{filter:brightness(1.1)}
+button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:4px}
+label{display:flex;align-items:center;gap:7px;color:#c5d7dc;cursor:pointer}
+input{accent-color:var(--accent);width:17px;height:17px}
+#result{margin-top:14px;color:var(--gold);font-weight:600}
+details{margin-top:10px;color:#c5d7dc;font-size:14px}
+summary{cursor:pointer;color:var(--accent)}
+table{border-collapse:collapse;width:min(100%,480px);font-variant-numeric:tabular-nums;margin-top:6px}
+th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--edge)}
+th:first-child,td:first-child{text-align:left}
+#progress{width:100%;height:7px;accent-color:var(--accent);margin:22px 0 0}
+#fail{color:var(--gold)}
+.grid{display:grid;grid-template-columns:1.75fr 1fr;gap:16px;margin-top:16px}
+h2{font-size:17px;font-weight:620}
+small,.muted,footer{font-size:13px;color:var(--muted)}
+.meter{margin-top:12px;align-items:baseline;font-variant-numeric:tabular-nums}
+.meter b{font-size:25px;font-weight:600}
+canvas{display:block;width:100%;height:116px;margin:8px 0 4px}
+.legend{display:inline-flex;align-items:center;gap:6px}
+.legend:before{content:'';width:18px;border-top:2px dashed var(--gold)}
+#count{font-weight:600;color:var(--accent);font-size:30px}
+ol{padding:0;list-style:none;margin:8px 0 0}
+li{display:flex;justify-content:space-between;border-top:1px solid var(--edge);padding:7px 0;font-size:14px;font-variant-numeric:tabular-nums}
+footer{margin-top:16px} [hidden]{display:none!important}
+@media(max-width:700px){main{width:calc(100% - 24px);padding-top:14px}.grid{grid-template-columns:1fr}.controls{gap:10px}button{padding:11px 14px}header{margin-bottom:14px}.running h1{font-size:clamp(40px,10vw,65px)}}
+
+#hero,.stage{position:relative;isolation:isolate;overflow:hidden}
+.skyFX{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#hero .skyFX{mask-image:linear-gradient(90deg,transparent 12%,#0003 45%,black 84%)}
+.stage .skyFX{top:10%;bottom:10%;mask-image:linear-gradient(90deg,black 22%,#0002 44% 56%,black 78%)}
+.skyFX i{position:absolute;width:var(--size);height:var(--size);background:currentColor;border-radius:50%;box-shadow:0 0 6px currentColor;animation:skyGlimmer var(--period) ease-in-out var(--offset) infinite alternate}
+.skyFX .spark{border-radius:0;clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%)}
+.skyFX .flare{opacity:0;animation:skyBurst 1.25s ease-out forwards}
+@keyframes skyGlimmer{from{opacity:.14;transform:scale(.55) translateY(2px)}to{opacity:.87;transform:scale(1.12) translateY(-3px)}}
+@keyframes skyBurst{0%{opacity:0;transform:scale(.25)}18%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(85deg) scale(.4)}}
+@media(prefers-reduced-motion:reduce){.skyFX i{animation:none;opacity:.42}.skyFX .flare{display:none}}
+button[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><span class="icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>WiFi Vision</div><a href="/details">Signal details &amp; log ↗</a></header>
+<div id="chairBox" hidden style="border:1px solid #385760;border-radius:14px;padding:14px 18px;margin:14px 0;background:#10232b">
+ <div style="font-size:12px;letter-spacing:1.5px;color:#93c9c3">CHAIR POSITION · EXPERIMENTAL</div>
+ <strong id="chairGuess" aria-live="polite" style="font-size:28px;color:#72e4cd">Uncertain</strong>
+ <a href="/chair" style="display:inline-block;margin:6px 14px;padding:8px 13px;border-radius:9px;background:#72e4cd;color:#082029;font-weight:700;text-decoration:none">Silent chair test</a>
+ <div id="chairNote" style="font-size:14px;color:#b8ccd3"></div>
+</div>
+<section id="hero">
+ <div class="row"><span id="tag" class="tag">Room monitor</span><span id="link">Connecting</span></div>
+ <div class="row"><h1 id="status" aria-live="polite">Reading Wi-Fi…</h1><strong id="clock" hidden></strong></div>
+ <p id="instruction">Keep the PC and router in place.</p>
+ <progress id="progress" max="1" value="0" hidden></progress>
+ <p id="result" hidden></p>
+ <a id="save" href="/api/room/trial" download="room-test.json" hidden>Save test readings</a>
+ <details id="report" hidden><summary>Compare all four rounds</summary>
+  <table><thead><tr><th>Round</th><th>Still</th><th>Walk</th><th>Drop</th></tr></thead><tbody id="rounds"></tbody></table>
+  <small>Mean signal in dBm over the last eight seconds of each prompt. A positive drop in dB means a weaker signal during the walk.</small>
+ </details>
+ <div class="controls"><button id="action" disabled>Test this room</button>
+ <label><input id="sound" type="checkbox">Sound cues</label>
+ <small id="duration">4 rounds · 80 seconds</small></div>
+ <p id="fail" role="alert"></p>
+</section>
+<div class="grid">
+ <section>
+  <div class="chart-head"><h2 id="metric">Signal variation</h2><small id="channel"></small></div>
+  <div class="meter"><b id="score">—</b><small class="legend" id="limit">Learning baseline</small></div>
+  <p class="muted" id="rule" hidden></p>
+  <canvas id="plot" aria-label="Recent signal variation with a dashed threshold line"></canvas>
+  <div class="row muted"><span>60 seconds ago</span><span>Now</span></div>
+ </section>
+ <section>
+  <div class="row"><h2 id="eventsTitle">Signal changes</h2><strong id="count">0</strong></div>
+  <p class="muted" id="last">Waiting for signal.</p>
+  <ol id="events"></ol>
+ </section>
+</div>
+<footer>Use with consent. Wi-Fi changes can come from movement or interference. The room test checks one crossing point at a time. The detailed dashboard keeps its own RF counter.</footer>
+</main>
+<script>
+'use strict';
+function showChair(room){
+ const c=room?.chair, box=document.getElementById('chairBox');
+ box.hidden=!c;
+ if(!c) return null;
+ const paused=room.test?.running || room.error || !c.ready || !c.trained;
+ const guess=paused?'Uncertain':c.posture;
+ const label=document.getElementById('chairGuess');
+ const title=!paused && c.pattern==='empty'?'No clear presence':guess==='Uncertain'?'Uncertain':'Likely '+guess.toLowerCase();
+ if(label.textContent!==title)label.textContent=title;
+ label.style.color=guess==='Uncertain'?'#ffce8b':'#72e4cd';
+ const reason=!c.trained?'Training inconclusive.':paused?'Waiting for this chair’s Wi-Fi setup.':
+   c.pattern==='returning'?'Collecting fresh readings after an empty-chair match.':
+   c.pattern==='changing'?'Signal is changing. Waiting for it to settle.':
+   c.pattern==='empty'?'Signal matches the empty-chair recording. Someone could still be there.':
+   c.pattern==='unfamiliar'?'Signal does not clearly match the chair recordings.':
+   c.pattern==='waiting'?'Waiting for four seconds of fresh Wi-Fi readings.':
+   c.pattern==='flat'?'No variation · both postures can look the same.':
+   c.pattern==='mixed'?'No clear match to the recorded postures.':
+   c.pattern==='pairs'?'4-second Wi-Fi pattern · Compared with seated and standing examples. Experimental.':
+   c.pattern==='pattern'?'4-second Wi-Fi pattern · Experimental · Standing is less reliable.':
+   c.reason==='flat'?'Flat signal · Sitting and standing have produced identical readings.':
+   c.reason==='checking'?(guess==='Uncertain'?'Waiting for a stable estimate.':'Checking a change · showing the last stable estimate.'):
+   c.cutoff==null?'Hold position for about 6 seconds.':
+   c.change==null?'Gathering signal readings…':
+   c.change>3?'Large change detected. Hold still for five seconds.':
+   (c.seconds||5)+'-second variation '+c.change.toFixed(2)+' dB · '+(guess==='Uncertain'?'Between the two patterns.':'Estimate only. An empty chair can also match.');
+ document.getElementById('chairNote').textContent=reason;
+ return guess==='Sitting'?'sitting':guess==='Standing'?'still':null;
+}
+
+const byId = id => document.getElementById(id);
+let latest, audio, lastPhase, lastCount, busy = false;
+const fixed = n => Number.isFinite(n) ? n.toFixed(1) : '—';
+function beep(high) {
+ if (!byId('sound').checked || !audio) return;
+ const note = audio.createOscillator(), volume = audio.createGain();
+ note.frequency.value = high ? 820 : 370;
+ volume.gain.setValueAtTime(.08, audio.currentTime);
+ volume.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .35);
+ note.connect(volume).connect(audio.destination);
+ note.start();
+ note.stop(audio.currentTime + .36);
+}
+byId('sound').onchange = async () => {
+ if (!byId('sound').checked) return;
+ try {
+  audio ??= new AudioContext();
+  await audio.resume();
+  beep(true);
+ } catch {
+  byId('sound').checked = false;
+  byId('fail').textContent = 'Sound unavailable. Follow the on-screen prompts.';
+ }
+};
+function plot(s) {
+ const c=byId('plot'), w=c.clientWidth, h=c.clientHeight, scale=Math.min(2,devicePixelRatio);
+ c.width=w*scale;
+ c.height=h*scale;
+ const ctx=c.getContext('2d');
+ ctx.scale(scale,scale);
+ const peak=Math.max(4,s.threshold || 0,...s.history.map(pair=>pair[1] || 0));
+ const y=value=>h-6-(h-16)*value/peak;
+ ctx.strokeStyle='#284049';
+ for(let i=0;i<=4;i++){
+  ctx.beginPath();
+  ctx.moveTo(0,y(i*peak/4));
+  ctx.lineTo(w,y(i*peak/4));
+  ctx.stroke();
+ }
+ if(Number.isFinite(s.threshold)){
+  ctx.strokeStyle='#ffca83';
+  ctx.setLineDash([5,5]);
+  ctx.beginPath();
+  ctx.moveTo(0,y(s.threshold));
+  ctx.lineTo(w,y(s.threshold));
+  ctx.stroke();
+ }
+ ctx.setLineDash([]);
+ ctx.lineWidth=2;
+ ctx.strokeStyle='#68e6c6';
+ ctx.beginPath();
+ let connected=false;
+ for(const [age,value] of s.history){
+  if(value===null){ connected=false; continue; }
+  const x=w*(1-age/60);
+  if(connected) ctx.lineTo(x,y(value));
+  else ctx.moveTo(x,y(value));
+  connected=true;
+ }
+ ctx.stroke();
+}
+function ageText(seconds) {
+ if (seconds<60) return seconds+'s ago';
+ if (seconds<3600) return Math.floor(seconds/60)+'m ago';
+ return Math.floor(seconds/3600)+'h ago';
+}
+
+const updateStars=(()=>{
+ const host=document.querySelector('.stage, #hero');
+ const sky=document.createElement('div');
+ sky.className='skyFX';
+ sky.setAttribute('aria-hidden','true');
+ host.prepend(sky);
+ const stage=host.classList.contains('stage');
+ let count=null;
+ function star(x,y,size,kind,color){
+   const node=document.createElement('i');
+   node.className=kind;
+   node.style.cssText='left:'+x+'%;top:'+y+'%;color:'+color+';--size:'+size+'px;--period:'+(1.6+Math.random()*3)+'s;--offset:'+(-Math.random()*6)+'s';
+   sky.append(node);
+   return node;
+ }
+ for(let i=0;i<62;i++){
+   const bright=i%6===0;
+   star(1+Math.random()*97,2+Math.random()*94,bright?7+Math.random()*8:1+Math.random()*1.8,bright?'spark':'',['#8ff9e2','#a2cfff','#fff2c7'][i%3]);
+ }
+ return room=>{
+   if(!room || !room.ready || room.error || room.test?.running || !Number.isFinite(room.count)){count=null;return}
+   const value=room.walk?.compare?.passage?.count??room.count;
+   const fire=count!==null && value>count;
+   count=value;
+   if(!fire || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   for(let i=0;i<18;i++){
+     const a=Math.PI*2*i/18, r=42+Math.random()*78;
+     const n=star(stage?(i%2?21:79):82,44,10+Math.random()*12,'spark flare',i%3?'#7fffe0':'#ffd48b');
+     n.style.setProperty('--dx',r*Math.cos(a)+'px');
+     n.style.setProperty('--dy',r*Math.sin(a)+'px');
+     setTimeout(()=>n.remove(),1350);
+   }
+ };
+})();
+function render(s){
+ if(typeof stairUI!=='undefined')stairUI.update(s);
+ updateStars(s);
+
+ latest=s;showChair(s);
+ const t=s.test, running=Boolean(t?.running), walking=t?.stage==='walk';
+ const phase=running ? t.stage+t.round : 'idle';
+ if (lastPhase && phase!==lastPhase && running && t.stage!=='prepare') beep(walking);
+ if (!running && s.trained && lastCount!=null && s.count>lastCount) beep(true);
+ lastPhase=phase;
+ lastCount=s.count;
+ const ready=s.ready && !s.error;
+ const monitor=s.trained?'Room pattern':'Signal monitor';
+ let title=s.active?(s.trained?'Possible movement':'Signal changed'):'Quiet signal';
+ let hint=s.trained?'Watching for changes like the ones recorded during your walks.':'Test the spot you care about. Stand still on the low tone and walk back and forth on the high tone.';
+ let tag=monitor;
+ if (!ready || s.threshold===null) title='Learning baseline';
+ if (ready && s.threshold===null) hint='Keep the area quiet for 20 seconds, or start the guided test now.';
+ if (ready && s.threshold!==null && !s.trained && !byId('sound').checked) hint='Choose a spot to test. Follow the still and walking prompts, or enable sound cues to hear each change.';
+ const drop=s.quiet!=null;
+ if(drop && ready){
+  tag=s.adjusted?'Experimental · Adjusted reference':'Experimental · Signal drop';
+  title=s.active?'Possible movement':s.armed?'Watching for movement':'Waiting for reference';
+  hint=s.active?'The Wi-Fi signal weakened like it did during the walks. Interference can also cause this.':
+   s.armed?'Watching for a sustained drop. Allow up to eight seconds for the signal average to respond.':
+   'Alerts resume when the eight-second average returns to '+fixed(s.quiet)+' dBm or stronger. Small shifts can adjust after 30 seconds.';
+ }
+ if (running){
+  tag=t.stage==='prepare'?'Room test':(t.round<=t.learn_rounds?'Learning':'Checking')+' · Round '+t.round+' of '+t.rounds;
+  title=t.stage==='prepare'?'Get ready':walking?'Walk now':'Stay still';
+  hint=t.stage==='prepare'?'Go to your crossing point. Keep this tab visible.':walking?'Walk back and forth across the same spot until the countdown ends.':'Hold your position until the walk prompt.';
+ }
+ const passage=s.stairs?s.walk?.compare?.passage:null;
+ const radar=s.stairs&&ready&&s.link_match&&typeof stairUI!=='undefined'&&stairUI.activity;
+ if(s.stairs){
+  tag='Stair activity · Both ways';
+  title=!s.link_match?'Waiting for Airtel':!ready?'Waiting for Wi-Fi':
+   radar?(radar.hit?'Possible passage detected':radar.early?'Checking for movement':'Sustained activity'):
+   !passage?.ready?'Gathering fresh readings':passage.quiet?'Signal settled':'Watching the stairs';
+  hint=radar?'A burst can also come from other Wi-Fi activity.':'Watching for sustained beacon changes followed by a slowdown.';
+ }
+ byId('action').hidden=!!s.stairs;
+ byId('duration').hidden=!!s.stairs || running;
+ if(s.error){ title='Signal lost'; hint=s.error; }
+ byId('hero').className=running?'running '+(walking?'walk':'hold'):(s.stairs?radar:s.active)?'walk':'';
+ byId('tag').textContent=tag;
+ byId('link').textContent=ready?'Live Wi-Fi':s.error?'Disconnected':'Waiting for samples';
+ if(byId('status').textContent!==title) byId('status').textContent=title;
+ byId('instruction').textContent=hint;
+ byId('progress').hidden=!running;
+ byId('progress').value=t?.progress || 0;
+ byId('clock').hidden=!running;
+ byId('clock').textContent=running?t.remaining+'s':'';
+
+ byId('action').textContent=running?'Stop test':t?'Test again':'Test this room';
+ byId('action').disabled=busy || (!ready && !running);
+ const feedback={
+  passed:(t?.replayed?'Recorded test replay · ':'Room test · ')+'2/2 check walks triggered alerts. 0/2 still periods triggered alerts.'+(t?.replayed?' A fresh test is needed to verify live accuracy.':''),
+  failed:'Check walks with alerts: '+t?.hits+'/2. Still periods with alerts: '+t?.false_alerts+'/2. Try another crossing point.',
+  overlap:'The first two walks looked too similar to the still periods. Try crossing between the PC and router.',
+  incomplete:'Too few signal samples. Check the connection and repeat.',
+  stopped:'Test stopped.'
+ };
+ const message=feedback[t?.stage] || '';
+ byId('result').hidden=!message;
+ byId('result').textContent=message;
+ const showReport=t?.means?.length===8 && t.means.every(Number.isFinite);
+ byId('report').hidden=!showReport;
+ byId('save').hidden=!showReport || t.replayed;
+ if(showReport && byId('rounds').dataset.values!==JSON.stringify(t.means)){
+  byId('rounds').dataset.values=JSON.stringify(t.means);
+  byId('rounds').replaceChildren(...[0,2,4,6].map(i=>{
+   const row=document.createElement('tr'), a=t.means[i], b=t.means[i+1];
+   for(const text of [(i/2+1)+(i<4?' · Learn':' · Check'),fixed(a),fixed(b),fixed(a-b)]){
+    const cell=document.createElement('td');cell.textContent=text;row.append(cell);
+   }
+   return row;
+  }));
+ }
+ byId('metric').textContent=drop?'Signal drop':s.channel==='Repeated changes'?'Mean signal change':'Signal variation';
+ byId('score').textContent=fixed(s.score)+' '+s.unit;
+ byId('limit').textContent=s.threshold===null?'Learning baseline':(drop?'Min drop ':'Threshold ')+fixed(s.threshold)+' '+s.unit;
+ const guarded=s.trained && s.channel==='Instant' && 'confirmed' in s;
+ byId('rule').hidden=!drop && !guarded;
+ if(guarded) byId('rule').textContent='An alert requires a rise and fall in signal strength plus supporting changes in the available averages.';
+ if(drop) byId('rule').textContent='Alerts require both a sustained drop and a mean below the learned level.';
+ byId('channel').textContent=s.channel+(drop?' · '+fixed(s.level)+' dBm':'');
+ byId('eventsTitle').textContent=s.trained?'Possible movements':'Signal changes';
+ if(passage){
+   byId('metric').textContent='Beacon changes';
+   byId('score').textContent=passage.rate==null?'Gathering readings':passage.rate+'%';
+   byId('channel').textContent='8-second average';
+   byId('limit').textContent='Last 60 seconds';
+   byId('eventsTitle').textContent='Wi-Fi bursts this session';
+   byId('rule').hidden=false;
+   byId('rule').textContent='Each burst counts once. Checking for movement does not change the count.';
+   byId('count').textContent=passage.count;
+   byId('last').textContent=passage.age==null?'No bursts yet':'Last burst '+ageText(passage.age);
+   byId('events').replaceChildren(...passage.events.map(([age,peak])=>{
+    const li=document.createElement('li'),value=document.createElement('span');
+    value.textContent=peak+'% peak';li.append(ageText(age),value);return li;
+   }));
+   byId('plot').setAttribute('aria-label','Share of fresh beacon readings that changed over time');
+   plot({threshold:null,history:passage.history});
+   return;
+ }
+ byId('count').textContent=s.count;
+ byId('last').textContent=running?'Alerts paused during the test':s.last===null?'No alerts yet':'Last alert '+ageText(s.last);
+ byId('events').replaceChildren(...s.events.slice(0,4).map(([age,score])=>{
+  const li=document.createElement('li'), value=document.createElement('span');
+  value.textContent=fixed(score)+' '+s.unit;
+  li.append(ageText(age),value);
+  return li;
+ }));
+ plot(s);
+}
+let timer, sequence=0;
+async function refresh(){
+ const request=++sequence;
+ clearTimeout(timer);
+ try{
+  const r=await fetch('/api/room',{cache:'no-store',signal:AbortSignal.timeout(1800)});
+  if(!r.ok) throw Error();
+  const data=await r.json();
+  if(request===sequence) render(data);
+ }catch{
+  if(request!==sequence) return;
+  if(typeof stairUI!=='undefined')stairUI.offline();
+  showChair(null);byId('status').textContent='Monitor offline';
+  byId('instruction').textContent='Waiting for the local Wi-Fi service.';
+  byId('link').textContent='Disconnected';
+  byId('clock').hidden=true;
+  byId('action').disabled=true;
+  byId('hero').className='';
+ }
+ finally{if(request===sequence) timer=setTimeout(refresh,350);}
+}
+byId('action').onclick=async ()=>{
+ if(busy || !latest) return;
+ busy=true;
+ byId('action').disabled=true;
+ byId('fail').textContent='';
+ try{
+  const path=latest.test?.running?'stop':'start';
+  const r=await fetch('/api/room/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(3000)});
+  if(!r.ok) throw Error((await r.json()).error);
+ }catch(error){byId('fail').textContent=error.message;}
+ finally{busy=false;refresh();}
+};
+refresh();
+</script></body></html>
