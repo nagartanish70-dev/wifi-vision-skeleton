@@ -1,0 +1,25 @@
+# Private local data and credentials
+/history/
+/work/
+/local/
+*.json
+*.jsonl
+*.csv
+*.dat
+*.pcap*
+*.zip
+*.png
+*.log
+.env*
+*.key
+*.pem
+*.token
+
+# Python and editor files
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
