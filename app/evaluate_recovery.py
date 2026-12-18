@@ -1,8 +1,10 @@
 """Offline comparison of live-style rules. Run python3 -B evaluate_recovery.py."""
 from local_profiles import HISTORY, required_references
 from datetime import datetime
+from walk_labels import guided
 import json
 from route_match import StairPattern
+
 
 class Flat55(StairPattern):
     def recovery_limits(self,*args):
@@ -63,7 +65,7 @@ def replay(streams,refs,ranges):
 def main():
     refs=[read(HISTORY/f'stairs-{n}.json') for n in required_references()]
     link=refs[0]['link']
-    guides=[g for p in sorted(HISTORY.glob('guided-stair-*.json')) if (g:=read(p))['link']==link]
+    guides=list(guided(HISTORY,link,'up'))
     times=[]
     for i,g in enumerate(guides,1):
         start=g['start_unix']
@@ -84,8 +86,7 @@ def stress():
     """Fixed loss simulations on the first five timed walks. Never interpolate beacons."""
     from random import Random
     refs=[read(HISTORY/f'stairs-{n}.json') for n in required_references()]
-    for i,path in enumerate(sorted(HISTORY.glob('guided-stair-*.json'))[:5],1):
-        g=read(path)
+    for i,g in enumerate(list(guided(HISTORY,refs[0]['link'],'up'))[:5],1):
         rows=[[*r,*c] for r,c in zip(g['rows'],g['counters'],strict=True)]
         counts=[]
         for loss in (.05,.1):

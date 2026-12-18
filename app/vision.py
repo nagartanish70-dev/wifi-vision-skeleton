@@ -205,25 +205,56 @@ def main():
                         trace.record(now,values,route_reader.counters,route)
                         log_route()
                         burst=walk.compare.passage
-                        if burst.matched:
+                        if burst.resume_event is not None:
+                            from recordings import save_new
+                            event=dict(burst.resume_event,observed_unix=time.time(),link=route.link,
+                                       during_test=walk.running,verified=False)
+                            walk.compare.note_resumed(event)
+                            try:
+                                save_new(ROOT.parent/'history'/f'resumed-activity-{time.time_ns()}.json',event)
+                            except OSError as exc:
+                                history.error=f'Could not log resumed activity: {exc}'
+                        if burst.gradual_event is not None:
+                            from recordings import save_new
+                            event=dict(burst.gradual_event,observed_unix=time.time(),link=route.link,
+                                       during_test=walk.running,verified=False)
+                            walk.compare.note_gradual(event)
+                            try:
+                                save_new(ROOT.parent/'history'/f'gradual-rise-{time.time_ns()}.json',event)
+                            except OSError as exc:
+                                history.error=f'Could not log gradual rise: {exc}'
+                        if burst.short.triggered:
                             from recordings import save_new
                             try:
-                                save_new(ROOT.parent/'history'/f'beacon-burst-{time.time_ns()}.json',
-                                         dict(link=route.link,method=burst.method,verified=False,
-                                              observed_unix=time.time(),duration=now-burst.burst_start,
-                                              peak_rate=burst.peak,settled_rate=burst.settled,
-                                              during_test=cue is not None and burst.after(cue)))
+                                save_new(ROOT.parent/'history'/f'short-motion-{time.time_ns()}.json',
+                                         dict(link=route.link,method=burst.short.state(now)['method'],
+                                              observed_unix=time.time(),rate=burst.short.rate,
+                                              during_test=cue is not None,verified=False))
+                            except OSError as exc:
+                                history.error=f'Could not log short activity: {exc}'
+                        if burst.matched:
+                            from recordings import save_new
+                            event=dict(link=route.link,method=burst.method,verified=False,
+                                       observed_unix=time.time(),duration=now-burst.burst_start,
+                                       early_lead=burst.early_lead,rise_lead=burst.rise_lead,
+                                       peak_rate=burst.peak,settled_rate=burst.settled,
+                                       during_test=cue is not None and burst.after(cue))
+                            walk.compare.note_passage(event)
+                            try:
+                                save_new(ROOT.parent/'history'/f'beacon-burst-{time.time_ns()}.json',event)
                             except OSError as exc:
                                 history.error=f'Could not log beacon burst: {exc}'
                         if burst.trial.decided:
                             from direction_trial import METHOD
                             from recordings import save_new
+                            decision=dict(link=route.link,method=METHOD,verified=False,
+                                          observed_unix=time.time(),burst_age=now-burst.last_hit,
+                                          during_test=cue is not None,
+                                          **burst.trial.result)
+                            walk.compare.note_automatic(decision)
                             try:
                                 save_new(ROOT.parent/'history'/f'direction-trial-{time.time_ns()}.json',
-                                         dict(link=route.link,method=METHOD,verified=False,
-                                              observed_unix=time.time(),burst_age=now-burst.last_hit,
-                                              during_test=cue is not None and burst.burst_start>=cue,
-                                              **burst.trial.result))
+                                         decision)
                             except OSError as exc:
                                 history.error=f'Could not log direction trial: {exc}'
             except (ValueError,RuntimeError,OSError):
@@ -370,18 +401,24 @@ def main():
                 if not 0<=size<=1024: return self.reply({'error':'Invalid request size'},400)
                 payload=json.loads(self.rfile.read(size) or b'{}')
                 if not isinstance(payload,dict): raise ValueError('Invalid request.')
-                if route_reader and self.path in ('/api/stairs/start','/api/stairs/stop'):
+                if route_reader and self.path in ('/api/stairs/start','/api/stairs/stop','/api/stairs/mark'):
                     with lock:
                         now=time.monotonic()
                         if self.path.endswith('/start'):
                             if not room.link or key_for(room.link)!=route.link or trace.status(now)['paused']:
                                 raise ValueError('Wait for the stairs Wi-Fi link.')
                             kind=payload.get('kind','walk')
+                            if isinstance(kind,str) and kind.startswith('spot-') and route.state(now)['coverage']!='ready':
+                                raise ValueError('Wait for fresh beacon data before a spot check.')
+                            if kind=='turns' and route.state(now)['coverage']!='ready':
+                                raise ValueError('Wait for fresh beacon data before the turn walk.')
                             if kind=='pc' and route.state(now)['coverage']!='ready':
                                 raise ValueError('Wait for fresh beacon data before a PC check.')
                             walk.start(now,payload.get('delay',0),payload.get('id'),kind)
+                        elif self.path.endswith('/mark'):
+                            walk.mark_turn(now,payload.get('id'),payload.get('turn'),payload.get('skip',False))
                         else:
-                            walk.finish(now,trace,route,payload.get('id'))
+                            walk.finish(now,trace,route,payload.get('id'),arrival=payload.get('arrival'))
                         status=walk.state(now,trace)
                     return self.reply(status)
                 if self.path=='/api/stairs/save' and route_reader:

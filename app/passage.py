@@ -2,20 +2,32 @@
 from collections import deque
 from math import isfinite
 from direction_trial import DirectionTrial
+from short_motion import ShortMotion
 
 
 class Passage:
     method = 'beacon-burst-v2'
+    gradual_method = 'gradual-rise-v1'
+    resumed_method = 'resumed-activity-v1'
 
     def __init__(self):
+        self.short = ShortMotion()
         self.count = 0
         self.last_hit = None
+        self.events = deque(maxlen=5)
         self.reset()
 
     def reset(self):
         # Keep historical totals, never carry evidence across an outage.
+        self.short.reset()
         self.trial = DirectionTrial()
+        self.early_at = self.early_until = self.rise_at = None
+        self.gradual_at = self.gradual_event = None
+        self.resume_hit=self.resume_short=self.resumed_at=self.resume_event=None
+        self.quiet_at = None
+        self.history = deque(maxlen=125)
         self.changes = deque()
+        self.energy = deque()
         self.candidates = deque()
         self.counter = self.beacon = self.fresh = None
         self.matched = self.ready = self.rising = self.highlight = False
@@ -28,8 +40,40 @@ class Passage:
         return quiet <= .12 and peak >= .35 and min(c,d) >= .25 and peak-quiet >= .20
 
     def observe(self, t, beacon, counter):
+        self.gradual_event=None
         self._sample(t,beacon,counter)
+        self.short.observe(t,beacon,counter)
         self.trial.track(t,self)
+        self._check_resumed(t)
+
+    def _check_resumed(self,t):
+        """One advisory per burst during cooldown. No direction or count change."""
+        self.resume_event=None
+        if self.matched:
+            self.resume_hit=t
+            self.resume_short=self.resumed_at=None
+            return
+        if (self.resume_hit is None or self.resumed_at is not None or
+                self.fresh!=t or not self.ready or t-self.resume_hit>25):
+            return
+        if self.short.triggered:
+            self.resume_short=t
+        if (t-self.resume_hit<4 or self.resume_short is None or t-self.resume_short>4):
+            return
+        # Require a lull, then two consecutive active two-second intervals.
+        counts=[0]*3
+        changes=[0]*3
+        for at,changed in reversed(self.changes):
+            if t-at>=6:break
+            i=int((t-at)//2)
+            counts[i]+=1
+            changes[i]+=changed
+        if min(counts)<12:return
+        now,prior,lull=[n/k for n,k in zip(changes,counts)]
+        if lull<=.12 and min(now,prior)>=.25 and (prior+now)/2>=.40:
+            self.resumed_at=t
+            self.resume_event=dict(method=self.resumed_method,after_seconds=round(t-self.resume_hit,2),
+                                   rates=[round(100*x) for x in (lull,prior,now)])
 
     def _sample(self, t, beacon, counter):
         self.matched = False
@@ -51,25 +95,59 @@ class Passage:
         # Each observed counter increase provides at most one comparison.
         q = self.changes
         q.append((t, int(beacon != previous)))
+        self.energy.append((t, (beacon-previous)**2))
         while q and t-q[0][0] >= 20:
             q.popleft()
+            self.energy.popleft()
         counts = [0]*5
         changes = [0]*5
+        recent_n = recent_changes = 0
         for at, changed in q:
+            if t-at < 2:
+                recent_n += 1
+                recent_changes += changed
             i = 4-int((t-at)//4)
             counts[i] += 1
             changes[i] += changed
-        _,b,c,d,e = [n/max(k,1) for n,k in zip(changes,counts)]
+        a,b,c,d,e = [n/max(k,1) for n,k in zip(changes,counts)]
         span = t-q[0][0]
         self.rate = (round(100*sum(changes[-2:])/sum(counts[-2:]))
                      if min(counts[-2:]) >= 24 and span >= 7.6 else None)
         self.ready = min(counts) >= 24 and span >= 19.6
         cooling = self.last_hit is not None and 0 <= t-self.last_hit <= 25
+        if not self.history or t-self.history[-1][0] >= .5:
+            self.history.append((t,self.rate))
+        # A provisional cue only. Never increment the passage count here.
+        older_n = counts[4]-recent_n
+        if (not cooling and not self.rising and span>=11.6 and min(counts[2:4])>=24
+                and min(older_n,recent_n)>=12 and (c+d)/2<=.12 and e>=.40
+                and recent_changes/recent_n>=.25 and (changes[4]-recent_changes)/older_n>=.25):
+            if self.early_until is None or t>self.early_until:
+                self.early_at = t
+            self.early_until = t+3
+        if self.early_until is not None and t>self.early_until and not self.rising:
+            self.early_at = self.early_until = None
+        if cooling and t-self.last_hit>=6 and self.highlight and self.quiet_at is None and counts[4]>=24 and e<=.12:
+            self.quiet_at = t
         while self.candidates and t-self.candidates[0][0] > 8:
             self.candidates.popleft()
         if not cooling and min(counts[1:]) >= 24 and span >= 15.6 and self.burst(b,c,d,e):
             self.candidates.append((t,(d+e)/2))
         self.rising = bool(self.candidates)
+        if self.rising and self.rise_at is None:
+            self.rise_at = t
+        if not self.rising:
+            self.rise_at = None
+        # Provisional only. Allow a four-second transition between the earlier
+        # quiet period and the elevated readings. Never seed a burst candidate.
+        if self.gradual_at is not None and t-self.gradual_at>8:
+            self.gradual_at=None
+        if self.rising or cooling or not self.ready:
+            self.gradual_at=None
+        elif self.gradual_at is None and .10<=c<=.35 and self.burst(a,b,d,e):
+            self.gradual_at=t
+            self.gradual_event=dict(method=self.gradual_method,quiet_rate=round((a+b)/2,4),
+                                    transition_rate=round(c,4),peak_rate=round((d+e)/2,4))
         if not self.ready or cooling:
             return
         # Look for a calmer four-second window within eight seconds of a peak.
@@ -83,9 +161,17 @@ class Passage:
             self.rising = False
             self.last_hit = t
             self.count += 1
+            self.quiet_at = None
+            self.events.appendleft((t,round(peak*100)))
+            self.early_lead = round(t-self.early_at,1) if self.early_at is not None else None
+            self.rise_lead = round(t-self.rise_at,1)
+            self.early_at = self.early_until = self.rise_at = None
             break
         if self.matched:
             self.candidates.clear()
+
+    def gradual_after(self, cue):
+        return self.gradual_at is not None and self.gradual_at-12>=cue
 
     def rising_after(self, cue):
         # Qualify the start of the active interval, not its quiet baseline.
@@ -97,7 +183,13 @@ class Passage:
     def state(self, t):
         fresh = self.fresh is not None and 0 <= t-self.fresh < .65
         age = int(t-self.last_hit) if self.last_hit is not None else None
-        return dict(trial=self.trial.state(t,fresh),method=self.method, count=self.count, age=age,
+        return dict(short=self.short.state(t),trial=self.trial.state(t,fresh),method=self.method, count=self.count, age=age,
+                    resumed=bool(fresh and self.resumed_at is not None and 0<=t-self.resumed_at<6),
+                    gradual=bool(fresh and self.gradual_at is not None and 0<=t-self.gradual_at<=8),
+                    early=bool(fresh and self.early_until is not None and t<=self.early_until),
+                    quiet=bool(fresh and self.quiet_at is not None and t-self.quiet_at<6),
+                    events=[[int(t-at),peak] for at,peak in self.events],
+                    history=[[round(t-at,1),rate] for at,rate in self.history if 0<=t-at<=60],
                     ready=fresh and self.ready, rate=self.rate if fresh else None,
                     rising=fresh and self.rising, active=bool(
                         fresh and self.highlight and age is not None and 0 <= age < 6))

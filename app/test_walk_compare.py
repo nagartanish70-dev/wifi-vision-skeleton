@@ -96,3 +96,41 @@ class CompareTest(unittest.TestCase):
         c=self.run_walk()
         self.assertEqual([(r['direction'],r['number']) for r in c['recent']],
                          [('up',2),('down',1),('up',1)])
+
+class GradualHistoryTest(unittest.TestCase):
+    def setUp(self):
+        tmp=TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder=Path(tmp.name)
+        rows=[[i/10,-62,-62+3*int(i>300),-64+2*int(190<=i<270)] for i in range(401)]
+        self.refs=[dict(link='demo',baseline=10,end=40,reason='Arrived',rows=rows)]*2
+
+    def test_history_link_and_session_counts(self):
+        c=Compare(self.folder,self.refs)
+        for i,key in enumerate(['demo','demo','elsewhere']):
+            event=dict(quiet_rate=.08,transition_rate=.2,peak_rate=.45,method=c.passage.gradual_method,
+                       observed_unix=1700000000+i,link=key,during_test=i==1,verified=False)
+            c.note_gradual(event)
+            (self.folder/f'gradual-rise-{i}.json').write_text(json.dumps(event))
+        self.assertEqual(c.free_count,1)
+        self.assertEqual(c.passage.count,0)
+        restored=Compare(self.folder,self.refs)
+        self.assertEqual(restored.free_count,0)
+        self.assertEqual(list(restored.gradual_log),list(c.gradual_log))
+        self.assertEqual(len(c.gradual_log),2)
+        self.assertEqual(c.gradual_log[0]['rates'],[8,20,45])
+
+    def test_outside_clock_pauses_during_tests_and_gaps(self):
+        c=Compare(self.folder,self.refs)
+        m=StairPattern(self.refs,require_counter=True)
+        for i in range(301):
+            c.observe(i/10,[-60,-61,-62],i,m,None)
+        self.assertTrue(9<c.free_seconds<11)
+        before=c.free_seconds
+        c.begin()
+        for i in range(301,351):
+            c.observe(i/10,[-60,-61,-62],i,m,31)
+        c.observe(35.1,[-60,-61,-62],350,m,None)
+        c.observe(35.2,[-60,-61,-62],351,m,None)
+        c.observe(39,[-60,-61,-62],352,m,None)
+        self.assertEqual(c.free_seconds,before)

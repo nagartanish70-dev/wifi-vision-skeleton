@@ -9,6 +9,12 @@
 *.pcap*
 *.zip
 *.png
+*.mp4
+*.mov
+*.webm
+*.wav
+*.jpg
+*.jpeg
 *.log
 .env*
 *.key

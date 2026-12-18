@@ -1,5 +1,6 @@
 """Read-only replay of the Wi-Fi burst detector on the stair link."""
 from datetime import datetime
+from walk_labels import guided
 from random import Random
 from statistics import median
 from local_profiles import required_references
@@ -34,7 +35,7 @@ def first_rise(g):
 def main():
     refs=[read(HISTORY/f'stairs-{n}.json') for n in required_references()]
     link=refs[0]['link']
-    walks=[g for p in sorted(HISTORY.glob('guided-stair-*.json')) if (g:=read(p))['link']==link]
+    walks=list(guided(HISTORY,link,'up'))
     pc=[g for p in sorted(HISTORY.glob('pc-control-*.json')) if (g:=read(p))['link']==link]
     compare=Compare(HISTORY,refs)
     print('Wi-Fi burst evaluation   |   '+Passage.method)
@@ -55,13 +56,14 @@ def main():
         print(f"PC check {i} ({g['end']:.1f} s), {len(recorded_hits(g))} bursts.")
     sources=sorted(HISTORY.glob('stair-debug-*.json'))+sorted((HISTORY.parent/'work/stair-audit').glob('counters-*.json'))
     streams=continuous(sources,link)
+    descents=list(guided(HISTORY,link,'down'))
     print('\nContinuous replay with no start or stop cues sent to the detector.')
     print('Overlapping captures are merged. Each separate stream starts cold.')
     print('Captured minutes',round(sum(r[-1][0]-r[0][0] for r,_ in streams)/60,2))
     print('Walk windows fully covered', [i for i,g in enumerate(walks,1)
           if any(r[0][0]<=g['start_unix']+g['cue'] and r[-1][0]>=g['start_unix']+g['end'] for r,_ in streams)])
     print('Likely descents use the 15 seconds before Start based on reported routine.')
-    print('No exact descent times are available. Other events have unknown causes.\n')
+    print('Recorded descents take priority over timing guesses.\n')
     for rows,gaps in streams:
         for t, onset in replay(rows,gaps):
             label='Unlabelled'
@@ -71,6 +73,9 @@ def main():
                     label=f"Walk {i}, +{dt-g['cue']:.2f} s"
                 elif -15<=dt<0 and not g['prepare']:
                     label=f'Likely descent, {-dt:.1f} s before Start {i}'
+            for i,g in enumerate(descents,1):
+                if g['cue']<=onset-g['start_unix'] and t<=g['start_unix']+g['end']:
+                    label=f'Downstairs {i}'
             for i,g in enumerate(pc,1):
                 if 0<=t-g['start_unix']<=g['end']:label=f'PC check {i}'
             print(datetime.fromtimestamp(t).strftime('%d %b %H:%M:%S'),label)

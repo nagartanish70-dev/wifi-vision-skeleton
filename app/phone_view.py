@@ -57,7 +57,7 @@ class Display(BaseHTTPRequestHandler):
     def do_POST(self):
         if (ip_address(self.client_address[0]) not in addr.network
             or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host
-            or self.path not in (path+'/stairs/start',path+'/stairs/stop')
+            or self.path not in (path+'/stairs/start',path+'/stairs/stop',path+'/stairs/mark')
             or self.headers.get_content_type()!='application/json'):
             return self.send_error(403)
         try:
@@ -109,7 +109,16 @@ if __name__=='__main__':
     wifi=profile()
     if not addr.ip.is_private or addr.ip.is_loopback or wifi in ('','--'):
         raise SystemExit('Connect to private Wi-Fi first.')
-    snapshot()
+    # The PC may still be binding its socket during a simultaneous restart.
+    for attempt in range(40):
+        try:
+            snapshot()
+            break
+        except OSError:
+            if attempt==39:raise
+            time.sleep(.25)
+    if network()!=[addr] or profile()!=wifi:
+        raise SystemExit('Wi-Fi changed during startup.')
     import os,re
     token=os.environ.pop('WIFI_VIEW_TOKEN',None) or secrets.token_urlsafe(12)
     if not re.fullmatch(r'[a-zA-Z0-9_-]{16,64}',token):

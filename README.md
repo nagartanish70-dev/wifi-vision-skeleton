@@ -36,7 +36,17 @@ Use **Test this room** on the home page. Stay still and walk when prompted. The 
 2. Stand still for 15 seconds. Walk upstairs normally. Press **ARRIVED AT PC** once safely at the PC. Repeat for at least two complete walks on the same Wi-Fi link. The route matcher requires 20–90 seconds per walk, adequate variation and continuous samples.
 3. Stop the first server. Run `./start-room.sh` for the PC alone, or `./start-stair-tests.sh` for both displays. The launcher loads up to three valid local references for the connected link. If references are missing, the PC starts in room mode.
 4. For phone use, open the private link printed in the terminal on the same trusted Wi-Fi network. The mirror requires port 8765. Anyone with the link and network access can view the display and start or stop a test. This connection uses HTTP. Keep the link private and close the launcher after use.
-5. Choose **Walk downstairs** at the PC or **Walk upstairs** at the router. Wait for the countdown, walk without looking at the screen and tap **Stop & save** at the other end. Use **PC check** for a 90-second seated control.
+5. Choose **Walk downstairs** at the PC or **Walk upstairs** at the router. Wait for the countdown, walk without looking at the screen and tap **At PC** or **At router** when you arrive. The destination records the direction, even if you selected the wrong starting button. Use **PC check** for a 90-second seated control.
+
+### Check a route
+
+The route preview shows four example landmarks. Choose your own on level ground and keep the same numbering between walks. The PC collects Wi-Fi readings with or without an open dashboard.
+
+- **Start at 1** begins a separate timing test near the PC. Wait 15 seconds, then walk normally. Tap **Mark 2**, **Mark 3** and **Mark 4** as you pass your landmarks, or skip any mark you cannot make safely. Put the phone away before the stairs and tap **At router · Save** once safely beside the router.
+- **Optional spot checks** let you test a single area with 8 seconds still, 8 seconds of movement and 4 seconds still. Use level ground with room to move.
+- **Route map** and **Radar** show the same activity. The arrows preview a selected route. They do not locate anyone.
+
+Turn reports use the time the PC receives each tap. The percentages measure how often consecutive fresh beacon readings changed. They are independent of the fraction of walks detected. Missing marks leave the adjacent segments unscored. These recordings are kept separate from guided walk statistics.
 
 ### Interpreting the radar
 
@@ -44,9 +54,14 @@ Use **Test this room** on the home page. Stay still and walk when prompted. The 
 | --- | --- |
 | Main | A dip and recovery pattern compared with local reference walks |
 | Adaptive | A second recovery rule that can accept a later rebound |
+| Short activity | A brief signal change that may come from movement or interference |
+| Gradual rise | A slower transition from quiet to sustained activity |
+| Activity resumed | A short lull and renewed activity during the 25-second burst cooldown |
 | Wi-Fi burst | A period of relatively quiet beacons, rapid changes and a slowdown |
 | Signal estimate | An experimental direction guess based on changes in three four-second windows |
 | Test history | Recorded direction labels, estimates, timings, sample counts and gaps |
+
+Only the Wi-Fi burst detector increments the burst total. Short activity, gradual rises and resumed activity are provisional. The time beside gradual rises counts fresh readings outside tests in the current session. Saved events can span multiple sessions.
 
 The selected direction drives the guided animation. The signal estimate is computed independently. Outside a test the radar may show a tentative direction or an unclear result. Replay results are kept separate from the live score. A zero counter does not establish that a room is empty.
 

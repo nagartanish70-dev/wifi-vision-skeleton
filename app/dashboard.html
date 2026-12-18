@@ -309,8 +309,9 @@ const updateStars=(()=>{
  }
  return room=>{
    if(!room || !room.ready || room.error || room.test?.running || !Number.isFinite(room.count)){count=null;return}
-   const fire=count!==null && room.count>count;
-   count=room.count;
+   const value=room.walk?.compare?.passage?.count??room.count;
+   const fire=count!==null && value>count;
+   count=value;
    if(!fire || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    for(let i=0;i<18;i++){
      const a=Math.PI*2*i/18, r=42+Math.random()*78;
@@ -375,7 +376,7 @@ $('roomLink').hidden=s.mode!=='rssi';updateDisturbances(s);rangeControls(s);upda
   pose=visible?'motion':preview?'preview':'none';
   if(pose==='preview') $('skeleton').classList.add('preview');
   $('roomTotal').textContent=room.count;
-  $('alertName').textContent=room.stairs?'Main route matches':'Room alerts';
+  $('alertName').textContent=room.stairs?'Wi-Fi bursts':'Room alerts';
   $('previewKey').textContent=room.channel==='Instant'?'Orange = checking · Teal = counted alert':'Teal alert';
   $('avatarLabel').textContent=room.channel+' · '+num(room.threshold)+' '+room.unit;
   $('dot').className='dot'+(visible?' active':'');
@@ -383,36 +384,28 @@ $('roomLink').hidden=s.mode!=='rssi';updateDisturbances(s);rangeControls(s);upda
   $('sub').textContent=room.channel+' · '+num(room.score)+' / '+num(room.threshold)+' '+room.unit+' · '+(room.last==null?'No alerts yet':'Last alert '+room.last+'s ago');
   $('stageNote').textContent=visible?'ALERT ANIMATION · NO BODY TRACKING':preview?'CHECKING WI-FI · NOT COUNTED':'WAITING FOR A ROOM ALERT';
   if(room.stairs){
-   pose=visible?'stairs':'none';
-   $('status').textContent=!room.link_match?'Waiting for the calibrated Wi-Fi':!fresh?'Waiting for Wi-Fi':room.score==null?'Gathering route readings':visible?(room.walk?.direction==='down'?'Main signal match':'Possible upstairs approach'):'Watching the stairs';
-   if(fresh && room.link_match && !visible && room.coverage && room.coverage!=='ready')
-    $('status').textContent=room.coverage==='paused'?'Waiting for beacon updates':'Gathering fresh readings';
-   $('visualTitle').textContent=room.walk?.direction==='down'?'FIRST FLOOR → DOWNSTAIRS':'DOWNSTAIRS → FIRST FLOOR';
-   $('avatarLabel').textContent=visible?'Experimental route match':'Stair monitor';
-   $('stageNote').textContent=visible?'SIGNAL MATCH · DIRECTION UNVERIFIED':'WAITING FOR A ROUTE MATCH';
-   $('previewKey').textContent='Since monitor start · Direction unverified.';
-   $('sub').textContent=!fresh || room.score==null?'Waiting for fresh readings':visible?'Possible signal match · Direction unverified':room.coverage && room.coverage!=='ready'?'Insufficient beacon data · Count unchanged':'No match'+(room.last==null?'':' · Last match '+room.last+'s ago');
-   const radar=typeof stairUI!=='undefined'&&stairUI.activity;
-   if(radar&&fresh&&room.link_match){
-    $('status').textContent=radar.hit?'Wi-Fi burst detected':'Activity rising';
-    $('sub').textContent=(radar.guided?(radar.down?'Guided downstairs walk':'Guided upstairs walk'):'Direction unknown')+
-      (visible?' · Main also matched':' · Experimental signal');
-    $('dot').className='dot active';
-    if(radar.guided){
-     pose='stairs';
-     $('stageNote').textContent='GUIDED ROUTE · ILLUSTRATIVE ANIMATION';
-     $('avatarLabel').textContent=radar.hit?'Burst detected':'Checking activity';
-    }else if(!visible){
-     $('stageNote').textContent='WI-FI ACTIVITY · DIRECTION UNKNOWN';
-    }
-   }
+   const b=room.walk?.compare?.passage;
+   const radar=fresh&&room.link_match&&typeof stairUI!=='undefined'&&stairUI.activity;
+   pose=radar?(radar.early?'motion':'stairs'):'none';
+   $('roomTotal').textContent=b?.count??0;
+   $('alertName').textContent='Wi-Fi bursts';
+   $('dot').className='dot'+(radar?' active':'');
+   $('visualTitle').textContent='STAIR ACTIVITY · BOTH WAYS';
+   $('avatarLabel').textContent='Passage monitor';
+   $('previewKey').textContent='Since monitor start · Possible passages';
+   $('stageNote').textContent=radar?'ILLUSTRATIVE ACTIVITY · NO POSITION TRACKING':'WATCHING FOR ACTIVITY';
+   $('status').textContent=!room.link_match?'Waiting for the calibrated Wi-Fi':!fresh?'Waiting for Wi-Fi':
+    radar?(radar.hit?'Possible passage detected':radar.quick?'Possible movement':radar.early?'Checking for movement':'Sustained activity'):
+    !b?.ready?'Gathering fresh readings':b.quiet?'Signal settled':'Watching the stairs';
+   $('sub').textContent=radar?'Signal changes alone cannot confirm a person.':
+    b?.age==null?'No bursts this session':'Last burst '+b.age+' s ago';
   }
   $('changeMetric').textContent='Separate RF log · 3.5 s';
   $('thresholdNote').textContent='Separate RF log';
  }else lastHigh=-Infinity;
  const stairSignal=room?.stairs&&room.link_match&&s.age!=null&&s.age<1.2&&typeof stairUI!=='undefined'&&stairUI.activity;
  $('stage').dataset.signal=stairSignal?(stairSignal.hit?'hit':'rise'):'idle';
- if(!stairSignal?.guided&&chairPose && s.age!==null && s.age<1.2){
+ if(!stairSignal&&chairPose && s.age!==null && s.age<1.2){
   const activity=pose;
   $('skeleton').classList.remove('preview');
   pose=chairPose;
@@ -423,7 +416,7 @@ $('roomLink').hidden=s.mode!=='rssi';updateDisturbances(s);rangeControls(s);upda
    $('stageNote').textContent='POSSIBLE RIGHT HAND UP · EXPERIMENTAL';
   }
   $('previewKey').textContent='Movement alerts are shown below the figure';
- }else if(!stairSignal?.guided&&room?.chair?.pattern && !room.test?.running){
+ }else if(!stairSignal&&room?.chair?.pattern && !room.test?.running){
   pose='none';
   $('skeleton').classList.remove('preview');
   $('stageNote').textContent=room.chair.pattern==='empty'?'EMPTY-CHAIR SIGNAL MATCH':'NO RELIABLE POSTURE';

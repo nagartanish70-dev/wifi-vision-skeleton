@@ -99,3 +99,51 @@ class BurstTests(unittest.TestCase):
             self.assertFalse(p.after(26))
         self.assertTrue(rose)
         self.assertEqual(p.count,1)
+
+    def test_stages_track_signal_and_clear_on_gap(self):
+        p=Passage()
+        phases=[]
+        for i in range(451):
+            t,_,_,b,_,n=sample(i)
+            p.observe(t,b,n)
+            s=p.state(t)
+            phase=next((key for key in ('active','rising','early','quiet') if s[key]),None)
+            if phase and (not phases or phases[-1]!=phase):
+                phases.append(phase)
+        self.assertEqual(phases,['early','rising','active','quiet'])
+        self.assertGreater(p.early_lead,p.rise_lead)
+        self.assertEqual(len(s['events']),1)
+        self.assertEqual(s['count'],1)
+        self.assertTrue(s['history'])
+        p.reset()
+        self.assertFalse(p.state(46)['early'])
+        self.assertFalse(p.state(46)['quiet'])
+        self.assertEqual(p.state(46)['history'],[])
+        self.assertEqual(p.state(46)['count'],1)
+
+    def test_short_preview_does_not_count(self):
+        p=Passage()
+        early=False
+        for i in range(451):
+            t=i/10
+            p.observe(t,-62+int(200<=i<224 and i%2),i)
+            early |= p.state(t)['early']
+        self.assertTrue(early)
+        self.assertFalse(p.state(t)['early'])
+        self.assertEqual(p.count,0)
+
+    def test_persisted_signal_history_excludes_other_links(self):
+        rows=[[i/10,-62,-62+3*int(i>300),-64+2*int(190<=i<270)] for i in range(401)]
+        refs=[dict(link='demo',baseline=10,end=40,reason='Arrived',rows=rows)]*2
+        with TemporaryDirectory() as folder:
+            c=WalkSession(folder,refs).compare
+            for i in range(8):
+                record=dict(link='demo' if i<7 else 'other',method=Passage.method,
+                            observed_unix=i,duration=12+i,peak_rate=.46,during_test=False)
+                c.note_passage(record)
+                (Path(folder)/f'beacon-burst-{i}.json').write_text(json.dumps(record))
+            log=WalkSession(folder,refs).compare.state(12)['passages']
+            self.assertEqual(log,list(c.passages))
+            self.assertEqual(len(log),5)
+            self.assertEqual(log[0]['duration'],18)
+            self.assertNotIn('link',log[0])

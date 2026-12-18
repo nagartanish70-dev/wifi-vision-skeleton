@@ -106,14 +106,162 @@
  #walkPanel #pcCheck,#walkPanel .testButtons button.stop{grid-column:1/-1;width:100%}
  #walkPanel .testButtons button{width:100%}
 }
-#wcTrialBox{border-left:3px solid #79c3ea;padding:5px 10px;margin-top:9px;background:#132e40;color:#d0e6f3;font-size:12px}
-#wcTrialBox b{font-size:14px;color:#a8deff}
-#wcTrialBox span{display:block;line-height:1.5}
+#wcGradual,#wcAuto{font-size:13px;line-height:1.65;margin-top:10px;color:#b9d3df}
+#wcGradual summary,#wcAuto summary{cursor:pointer;color:#9ce4da;font-weight:600}
+#wcGradualList,#wcAutoList,#wcValidation{white-space:pre-line;line-height:1.65}
 #wcValidation{padding:10px 0;color:#c5dfeb;font-size:13px;border-top:1px solid #2c4753}
 #wcGuess{font-size:13px;color:#b4deff;margin:6px 0;line-height:1.5}
 #wcRows .wcEstimate{display:block;color:#a6d4ef;margin-top:3px}
+#walkPanel #atRouter{background:#9ad7ff;color:#0b293d}
+#walkPanel #wcGuess[data-wrong=true]{color:#ffca8a}
+#wcBurst{grid-template-columns:minmax(0,49%) minmax(0,1fr);padding:16px}
+#wcVisual{min-width:0;align-self:center;max-width:620px;width:100%;justify-self:center}
+#wcVisual .scope{margin:12px auto}
+#wcVisual .mapTools{display:flex;align-items:center;justify-content:space-between;gap:5px 10px;flex-wrap:wrap;font-weight:600}
+#wcVisual .mapSwitch{display:flex;gap:3px;padding:3px;background:#071822;border-radius:10px;border:1px solid #2b4a58}
+#wcVisual .mapSwitch button{background:none;min-width:0;width:auto;min-height:34px;padding:6px 11px;color:#b5d0dc;border-radius:7px;font:600 13px system-ui}
+#wcVisual .mapSwitch button[aria-pressed=true]{background:#204654;color:#88f0da;box-shadow:inset 0 0 0 1px #40716e}
+#wcVisual .mapSwitch button:hover:enabled{color:white;background:#214353}
+#wcPlanMode{color:#90b6c7;font-size:12px}
+#wcPlan{--ink:#81a9be}
+#wcPlan svg{margin:10px 0;border:1px solid #284856;border-radius:12px}
+#wcPlan .mapInk{color:var(--ink)}
+#wcPlan .mapFlow,#wcPlan .mapArrow{display:none}
+#wcPlan[data-way=up]{--ink:#64f0cd}
+#wcPlan[data-way=down]{--ink:#ffc17b}
+#wcPlan[data-way]:not([data-way=""]) :is(.mapFlow,.mapArrow){display:block}
+#wcPlan .mapFlow{stroke-dasharray:8 92;animation:wcRoute 2.8s linear infinite}
+#wcPlan[data-way=down] .mapFlow{animation-direction:reverse}
+#wcPlan[data-way=down] .mapArrow{transform:rotate(180deg)}
+#wcMapLabel{color:var(--ink)}
+#wcPlan .mapFoot{font-size:12px;line-height:1.4;color:#9fb9c5;margin-top:6px}
+@keyframes wcRoute{from{stroke-dashoffset:8}to{stroke-dashoffset:-92}}
+@media(prefers-reduced-motion:reduce){#wcPlan .mapFlow{animation:none;opacity:0}}
+@media(max-width:840px){
+ #wcBurst{grid-template-columns:minmax(0,1fr);padding:12px;gap:14px}
+ #wcVisual .mapSwitch button{min-height:38px;padding:6px 9px}
+}
+@media(max-width:440px){
+ #walkPanel{padding:10px}
+ #wcBurst{padding:9px}
+ #wcVisual .mapTools{font-size:12px;gap:5px}
+ #wcVisual .mapSwitch button{font-size:12px;padding:6px 7px}
+}
+#walkPanel[data-idle=true]{display:flex;flex-direction:column}
+#walkPanel[data-idle=true] #walkCompare{order:-1;margin:0 0 16px;border:0}
+#walkPanel[data-idle=true] #wcBurst{margin-top:0}
+#wcBurst[data-state=early]{--signal:#ffda91;border-color:#9b7c50}
+#wcBurst[data-state=hit]{--signal:#70f0cc;border-color:#48ceac}
+#wcBurst[data-state=rise]{--signal:#92ceff;border-color:#599ed5}
+#wcBurst:is([data-state=early],[data-state=rise],[data-state=hit]) #wcPlan{--ink:var(--signal)}
+#wcBurst:is([data-state=early],[data-state=rise],[data-state=hit]) .wcPath{color:var(--signal)}
+#wcBurst:is([data-state=early],[data-state=rise],[data-state=hit]) .mapInk{animation:passageGlow 1.5s ease-in-out infinite}
+@keyframes passageGlow{0%,100%{opacity:.64}50%{opacity:1;filter:drop-shadow(0 0 4px currentColor)}}
+@media(prefers-reduced-motion:reduce){#wcBurst .mapInk{animation:none!important}}
+#wcSteps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:15px 0 12px}
+#wcSteps span{border-top:4px solid #355464;padding:6px 0 0;text-align:center;font-weight:600;color:#9eb8c9;font-size:clamp(11px,1.35vw,13px)}
+#wcSteps [data-mode=past]{border-color:#3b9f91;color:#98d6ce}
+#wcSteps [data-mode=current]{border-color:var(--signal);color:var(--signal)}
+#wcAuto{padding:8px 0;border-top:1px solid #31505b}
+#wcAutoList{margin:6px 0;color:#d3e6f0;font-variant-numeric:tabular-nums}
+#wcBurst #wcTotal{font-weight:650;color:#e0f5f4;font-variant-numeric:tabular-nums}
+#wcBurst #wcHint{min-height:2.8em}
+#wcDetails .wcLive{margin-top:8px}
+@media(max-width:840px){
+ #wcBurst #wcVisual{grid-row:2}
+ #wcBurst #wcReadings{grid-row:1}
+ #wcSteps{margin:10px 0}
+}
+#wcShort{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 10px;border:1px solid #355763;border-radius:9px;background:#0d2633;padding:8px 10px;color:#c9e3ed;margin:10px 0}
+#wcShort[data-on=true]{border-color:#ffe197;background:#382e20;color:#ffe197}
+#wcShort b{font-size:14px}
+#wcCoverage{border-top:1px solid #375664;padding:14px 0}
+#wcCoverage .spotLine{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;color:#d7edf4}
+#wcCoverage .spotLine span{font-size:12px;color:#9cc3d1}
+#wcPoints{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0}
+#walkPanel #wcPoints button{min-width:0;min-height:54px;width:100%;background:#102734;color:#d9e9f0;border-radius:9px;border:1px solid #355562;font:600 13px system-ui;padding:7px 2px}
+#walkPanel #wcPoints button[aria-pressed=true]{border-color:#70e3cb;box-shadow:inset 0 0 0 1px #70e3cb;background:#143c40}
+#wcPoints span{display:block;font-size:11px;color:#9bbbc9;font-weight:500;margin-top:3px}
+#wcPoints span[data-result=detected]{color:#8af0cb}
+#wcPoints span[data-result=missed]{color:#ffcf85}
+#walkPanel #wcSpotStart{width:auto;min-height:42px;padding:9px 14px;font-size:14px}
+#wcCoverage .spotNote{flex:1 1 260px;font-size:13px;color:#a9c6d2;line-height:1.5}
+#wcSpotLast{margin:8px 0;color:#c1ece5;font-size:14px}
+@media(max-width:720px){#wcPoints{grid-template-columns:repeat(2,minmax(0,1fr))}#walkPanel #wcSpotStart{width:100%}}
+#wcPlan .mapFoot{line-height:1.5}
+#wcPlan .mapFoot b{color:#ffdf9b;font-weight:600}
+#wcPlan .walkthrough{margin-top:8px;border-top:1px solid #284857;padding-top:7px;line-height:1.5;font-size:13px}
+#wcPlan .walkthrough summary{color:#98dece;font-weight:600;cursor:pointer}
+#wcPlan .walkthrough div{display:grid;grid-template-columns:54px 1fr;gap:6px;margin-top:6px}
+#wcPlan .walkthrough time{color:#a2d7ec;font-variant-numeric:tabular-nums}
+#wcPlan .walkthrough small{font-size:12px;display:block;margin-top:8px}
+#wcCoverage #spotGuide{display:block;color:#d8e9eb;margin-bottom:3px}
+#wcCoverage summary{font-size:14px;font-weight:650;color:#b8d8dd;cursor:pointer;padding:4px 0}
+#wcCoverage[open] summary{margin-bottom:12px}
+#wcPins g:not([data-selected=true]){display:none}
+#wcPins g{cursor:pointer}
+#wcPins circle{fill:#0d2635;stroke:#c3dfed;stroke-width:2}
+#wcPins text{fill:#e7f6ff;font-size:15px;font-weight:800}
+#wcPins g[data-selected=true] circle{fill:#ffdf91;stroke:#071e2b;stroke-width:3}
+#wcPins g[data-selected=true] text{fill:#102331}
+#wcPins g:hover circle{stroke:#ffdf91}
+#wcCoverage .spotActions{display:flex;flex-wrap:wrap;gap:8px}
+#walkPanel #wcSpotNext{min-height:42px;min-width:0;font-size:14px;color:#b6dfe7;border:1px solid #466976;background:#102734;padding:9px 14px}
+#wcSpotLast:not(:empty){border-left:3px solid #7bd6c2;padding-left:9px}
+#wcLegacy,#wcSafe{font-size:12px;color:#b3ccd6;line-height:1.5;margin:7px 0 0}
+#wcCoverage,#walkPanel{scroll-margin-top:16px}
+@media(max-width:720px){#wcCoverage .spotActions,#walkPanel #wcSpotNext{width:100%}}
+#turnPanel{order:-2;margin:0 0 14px;border-radius:12px;background:#0a202b;border:1px solid #376260;padding:14px 16px;line-height:1.45;font-size:14px}
+#walkPanel[data-turns=true] .walkRow{display:none}
+#turnPanel .turnHeader,#turnPanel .turnActions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#turnPanel .turnHeader div{flex:1 1 260px;color:#bcd6df}
+#turnPanel b{color:#e6fbfa;font-size:16px;display:block}
+#turnPanel #turnCue{font-size:clamp(20px,3vw,28px);line-height:1.25;margin:4px 0}
+#turnPanel #turnTip{display:block;color:#cde4ea;min-height:3em}
+#turnPanel .turnActions{margin-top:10px}
+#turnPanel #turnMark{font-size:21px;min-height:66px;touch-action:manipulation;flex:1}
+#turnPanel #turnSkip,#turnPanel #turnStop{background:#173445;color:#cbdee9;border:1px solid #507288;min-width:0;font-size:14px}
+#turnPanel #turnSave{background:#a6d9ff;color:#062a38}
+#turnPanel #turnMessage{color:#ffcf88;font-weight:600}
+#turnPanel #turnReport{margin-top:12px;padding-top:10px;border-top:1px solid #39535d;color:#c8dce6}
+#turnPanel #turnLegs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+#turnLegs div{padding:8px;border-radius:7px;background:#123341;font-size:13px}
+#turnLegs b{font-variant-numeric:tabular-nums}
+#turnPanel #turnNote{font-size:12px;color:#a9c7d3}
+#turnPanel #turnTrack{letter-spacing:.3px;color:#8be4d1}
+@media(max-width:620px){
+ #turnPanel{padding:12px}
+ #turnPanel #turnLegs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #turnPanel #turnStart{width:100%}
+ #turnPanel #turnMark,#turnPanel #turnSkip,#turnPanel #turnStop,#turnPanel #turnSave{min-width:0;width:auto;padding:10px 12px}
+ #turnPanel #turnTip{min-height:4.5em}
+}
 </style>
 <section id="walkPanel" hidden>
+ <section id="turnPanel" hidden aria-label="Timed route">
+  <div class="turnHeader" id="turnIntro">
+   <div><b>1 → 2 → 3 → 4 → Router</b>Start near the PC at checkpoint 1. One walk, with optional taps on level ground. Put your phone away before the stairs.</div>
+   <button type="button" id="turnStart">Start at 1</button>
+  </div>
+  <div id="turnRun" hidden>
+   <div id="turnTrack"></div>
+   <b id="turnCue"></b><span id="turnTip"></span>
+   <div class="turnActions" id="turnActions">
+    <button id="turnMark" type="button">Mark 2</button><button id="turnSkip" type="button">Skip</button>
+   </div>
+   <div class="turnActions">
+    <button id="turnStop" type="button">End early</button>
+    <button id="turnSave" type="button">At router · Save</button>
+   </div>
+  </div>
+  <div id="turnMessage" role="status"></div>
+  <div id="turnReport" hidden>
+   <b id="turnSummary"></b>
+   <div id="turnEvents"></div>
+   <div id="turnLegs"></div>
+   <div id="turnNote"></div>
+  </div>
+ </section>
  <div class="walkRow">
   <div><div class="walkHead" id="walkHead">STAIR TEST · DOWNSTAIRS → PC</div>
    <strong id="walkCue">Ready to record</strong>
@@ -123,12 +271,89 @@
   <div class="testButtons">
    <button type="button" id="walkButton">Start test</button>
    <button type="button" id="walkDown">Walk downstairs</button>
+   <button type="button" id="atPC" hidden>At PC · Save ↑</button>
+   <button type="button" id="atRouter" hidden>At router · Save ↓</button>
    <button type="button" id="pcCheck">PC check · 90 s</button>
   </div>
  </div>
  <div id="walkCompare" hidden>
   <div id="wcBurst" hidden>
-   <div class="scope" aria-hidden="true">
+   <div id="wcVisual">
+    <div class="mapTools">
+     <div class="mapSwitch" role="group" aria-label="View">
+      <button type="button" id="wcPlanTab" aria-pressed="true">Route map</button>
+      <button type="button" id="wcScopeTab" aria-pressed="false">Radar</button>
+     </div>
+     <span id="wcPlanMode">Illustration</span>
+    </div>
+    <div id="wcPlan">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 310" role="img" aria-labelledby="wcHouseTitle wcHouseDesc" font-family="system-ui, sans-serif" fill="#eaf5fc" font-weight="600">
+ <title id="wcHouseTitle">Example route between the PC and the router</title>
+ <desc id="wcHouseDesc">Pick four landmarks on the upper floor, numbered from the PC toward the stairs. The route lights up as a whole when the signal changes.</desc>
+ <defs>
+  <pattern id="wcGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" fill="none" stroke="#244351"/></pattern>
+ </defs>
+ <rect width="660" height="310" rx="14" fill="#081c29"/>
+ <rect x="12" y="12" width="636" height="286" rx="10" fill="url(#wcGrid)"/>
+ <g fill="#b8d6e1" font-size="17">
+  <text x="29" y="45" letter-spacing="1.3">UPPER FLOOR</text>
+  <text x="29" y="272" letter-spacing="1.3">LOWER FLOOR</text>
+  <text x="382" y="45">Four checkpoints</text>
+  <text x="222" y="184">Stairs</text>
+  <text x="612" y="60" text-anchor="middle">PC</text>
+  <text x="62" y="192" text-anchor="middle">Router</text>
+ </g>
+ <path d="M31 153H121M305 153H625" stroke="#4d6977" stroke-width="2" stroke-dasharray="6 7"/>
+ <path d="M136 218H149V198H162V178H175V158H188V138H201V118H214V98H227" fill="none" stroke="#739aaf" stroke-width="4"/>
+ <g class="mapInk" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path id="wcTrail" d="M62 218H136L227 98H612" pathLength="100"/>
+  <path class="mapFlow" d="M62 218H136L227 98H612" pathLength="100" stroke="#fff"/>
+  <circle cx="62" cy="218" r="8" fill="#081c29"/>
+  <circle cx="612" cy="98" r="8" fill="#081c29"/>
+  <g transform="translate(104 218) rotate(0)"><path class="mapArrow" d="M-5-7L2 0l-7 7"/></g>
+  <g transform="translate(181.5 158) rotate(-53)"><path class="mapArrow" d="M-5-7L2 0l-7 7"/></g>
+  <g transform="translate(310 98) rotate(0)"><path class="mapArrow" d="M-5-7L2 0l-7 7"/></g>
+  <g transform="translate(405 98) rotate(0)"><path class="mapArrow" d="M-5-7L2 0l-7 7"/></g>
+  <g transform="translate(500 98) rotate(0)"><path class="mapArrow" d="M-5-7L2 0l-7 7"/></g>
+  <g transform="translate(582 98) rotate(0)"><path class="mapArrow" d="M-5-7L2 0l-7 7"/></g>
+ </g>
+ <g class="mapInk" font-size="19" text-anchor="middle">
+  <circle cx="550" cy="98" r="17" fill="#112e44" stroke="currentColor" stroke-width="3"/><text x="550" y="105" id="wcTurn1">1</text>
+  <circle cx="455" cy="98" r="17" fill="#112e44" stroke="currentColor" stroke-width="3"/><text x="455" y="105" id="wcTurn2">2</text>
+  <circle cx="360" cy="98" r="17" fill="#112e44" stroke="currentColor" stroke-width="3"/><text x="360" y="105" id="wcTurn3">3</text>
+  <circle cx="265" cy="98" r="17" fill="#112e44" stroke="currentColor" stroke-width="3"/><text x="265" y="105" id="wcTurn4">4</text>
+ </g>
+ <text id="wcFrom" x="315" y="226" fill="#80ebce" font-size="19">PC ↔ ROUTER</text>
+ <text x="315" y="255" fill="#bad2dc" font-size="17">Illustrative route · No tracking</text>
+ <g id="wcPins" visibility="hidden" text-anchor="middle">
+  <g id="pin_door" transform="translate(586 98)"><circle r="12"/><text y="5">A</text></g>
+  <g id="pin_hall" transform="translate(510 98)"><circle r="12"/><text y="5">B</text></g>
+  <g id="pin_entry" transform="translate(455 98)"><circle r="12"/><text y="5">C</text></g>
+  <g id="pin_rail" transform="translate(407 98)"><circle r="12"/><text y="5">D</text></g>
+  <g id="pin_plants" transform="translate(360 98)"><circle r="12"/><text y="5">E</text></g>
+  <g id="pin_flat" transform="translate(300 98)"><circle r="12"/><text y="5">F</text></g>
+  <g id="pin_base" transform="translate(136 218)"><circle r="12"/><text y="5">G</text></g>
+  <g id="pin_router" transform="translate(62 218)"><circle r="12"/><text y="5">H</text></g>
+ </g>
+</svg>
+
+     <div class="mapTools">
+      <span id="wcMapLabel">Preview route</span>
+      <div class="mapSwitch" role="group" aria-label="Preview route without recording">
+       <button type="button" id="wcToPC" aria-pressed="false">↑ To PC</button>
+       <button type="button" id="wcToRouter" aria-pressed="false">↓ To router</button>
+      </div>
+     </div>
+     <div class="mapFoot"><b id="wcChosenNote"></b> The same checkpoint numbers apply in both directions. Live activity lights the entire route.</div>
+     <details class="walkthrough">
+      <summary>Choose your checkpoints</summary>
+      <div><b>1</b><span>Start near the PC. Wait for the countdown before walking.</span></div>
+      <div><b>2–3</b><span>Choose two landmarks on level ground and use the same ones each time.</span></div>
+      <div><b>4</b><span>Choose a point well before the stairs. Put the phone away for the descent.</span></div>
+      <div><b>End</b><span>Save on level ground beside the router.</span></div>
+     </details>
+    </div>
+    <div id="wcScope" class="scope" aria-hidden="true" hidden>
     <div class="sweep"></div>
     <svg viewBox="0 0 320 240" fill="none">
      <g stroke="#477580" stroke-width=".8">
@@ -154,21 +379,34 @@
      </g>
      <g class="scopeText"><text x="254" y="29" text-anchor="middle">Upstairs PC</text><text x="64" y="211" text-anchor="middle">Downstairs</text></g>
     </svg>
+    </div>
    </div>
-   <div>
+   <div id="wcReadings">
     <div class="wcLine"><span id="wcModeTag">STAIR RADAR</span><span id="wcTotal"></span></div>
     <div id="wcStatus" role="status"></div>
     <div id="wcHint"></div>
+    <div id="wcShort"><b id="wcShortName">Short activity</b><span id="wcShortLast"></span></div>
+    <div id="wcSteps" role="group" aria-label="Signal stages">
+     <span id="wcStep1">Checking</span><span id="wcStep2">Sustained</span>
+     <span id="wcStep3">Logged</span><span id="wcStep4">Settled</span>
+    </div>
     <div id="wcLiveRate">
      <div class="barTrack" aria-hidden="true"><span id="wcBar"></span></div>
      <div id="wcRate"></div>
     </div>
-    <div id="wcTrialBox" hidden>
-     <b id="wcTrialTitle"></b>
-     <span id="wcTrialHint"></span>
-    </div>
+    <details id="wcGradual">
+     <summary id="wcGradualTotal">Gradual rises</summary>
+     <div id="wcGradualList"></div>
+     <div>Session time counts fresh readings outside tests. History shows up to five provisional cues across sessions. Rates cover the earlier 8 s, transition 4 s and latest 8 s. Other activity can cause similar changes.</div>
+    </details>
+    <details id="wcAuto">
+     <summary id="wcAutoLast"></summary>
+     <div id="wcAutoList"></div>
+     <div id="wcResumed" hidden></div>
+     <div>Latest five Wi-Fi bursts · PC time · Signal duration only</div>
+    </details>
+    <div class="wcLine" id="wcReplayRow"><span id="wcSummaryName"></span><button type="button" id="wcReplay">Replay on radar</button></div>
     <div class="wcSummary" id="wcSummary">
-     <div class="wcLine"><span id="wcSummaryName"></span><button type="button" id="wcReplay">Replay on radar</button></div>
      <div class="wcMetrics">
       <div><span id="wcDurationTitle">Duration</span><b id="wcDuration"></b></div>
       <div><span>First rise</span><b id="wcRise"></b></div>
@@ -177,21 +415,43 @@
       <div><span>Fresh beacons</span><b id="wcFresh"></b></div>
       <div><span>Signal gaps</span><b id="wcGaps"></b></div>
      </div>
-     <div id="wcGuess"></div>
      <div id="wcSource"></div>
     </div>
    </div>
   </div>
+  <details id="wcCoverage" hidden>
+   <summary>Optional spot checks</summary>
+   <div class="spotLine"><b>Choose one open area</b><span id="wcProgress"></span></div>
+   <div id="wcPoints" role="group" aria-label="Choose a spot on the route">
+    <button type="button" id="spot_door">A · PC area<span id="score_door"></span></button>
+    <button type="button" id="spot_hall">B · Approach<span id="score_hall"></span></button>
+    <button type="button" id="spot_entry">C · Checkpoint 2<span id="score_entry"></span></button>
+    <button type="button" id="spot_rail">D · Midpoint<span id="score_rail"></span></button>
+    <button type="button" id="spot_plants">E · Checkpoint 3<span id="score_plants"></span></button>
+    <button type="button" id="spot_flat">F · Before stairs<span id="score_flat"></span></button>
+    <button type="button" id="spot_base">G · Stair base<span id="score_base"></span></button>
+    <button type="button" id="spot_router">H · Router<span id="score_router"></span></button>
+   </div>
+   <div id="wcSpotLast" role="status"></div>
+   <div class="spotLine"><div class="spotNote"><b id="spotGuide"></b>Only test where there is space. Stay still for 8 s, walk nearby for 8 s, then stay still for 4 s. Each check saves automatically.</div>
+    <div class="spotActions">
+     <button type="button" id="wcSpotStart">Start spot check</button>
+     <button type="button" id="wcSpotNext">Next spot</button>
+    </div>
+   </div>
+   <div id="wcSafe">Use level ground only. Skip cramped spots. Between F and G, put the phone away and go downstairs normally. Use Walk downstairs for a separate full trip. Wi-Fi alone cannot locate you.</div>
+   <div id="wcLegacy"></div>
+  </details>
+  <details id="wcDetails">
+   <summary><span id="wcTitle">Test history</span><span id="wcLatest"></span></summary>
   <div class="wcLive">
    <div class="wcMonitor"><span id="wcMode">Live monitor</span><span id="wcNetwork"></span></div>
    <div class="wcReadout"><span>Main</span><b id="wcMain"></b></div>
    <div class="wcReadout wcAlt"><span>Adaptive</span><b id="wcAlt"></b></div>
   </div>
-  <details id="wcDetails">
-   <summary><span id="wcTitle">Test history</span><span id="wcLatest"></span></summary>
    <div id="wcValidation"></div>
    <div id="wcRows"></div>
-   <div class="wcNote">Walks are timed from the end of the countdown. The test label comes from your button. The experimental estimate uses beacon changes alone. Other activity can look like a walk. PC checks start immediately and should have no matches. Adaptive is experimental. It accepts a slower rebound only when the final readings stay strong. Burst looks for 8 seconds of quiet, 8 seconds of rapid beacon changes and a slowdown within the next 8 seconds. The radar reacts to Wi-Fi bursts. During a guided walk the animation follows the selected route. Outside tests a moving trace shows the experimental estimate. Only Main increments the route counter. Replay means the new rule ran on a saved recording.</div>
+   <div class="wcNote">The live counter uses Wi-Fi bursts in either direction. Early cues are provisional. A burst requires a quiet baseline, sustained changes and a slowdown. Main, Adaptive and direction estimates are separate experiments for comparison only. Replay uses saved samples.</div>
   </details>
  </div>
  <div id="walkResult" hidden></div><div id="walkError" role="status"></div>
@@ -203,14 +463,60 @@ const stairUI=(()=>{
  let signal=null,historyKey=null;
  const hitText=hits=>hits.length?seconds(hits[0])+(hits.length>1?' +'+(hits.length-1):''):'No match';
  const burstText=hits=>hits.length?hitText(hits):'None';
+ const outcome=r=>({correct:'Correct direction',wrong:'Wrong direction',unclear:'Unclear',missed:'No burst'})[r.outcome]??'';
  const guessName=e=>({up:'↑ Upstairs',down:'↓ Downstairs',unclear:'Unclear'})[e?.guess]??'Unavailable';
- const trialText=r=>r.estimate?guessName(r.estimate)+' at '+seconds(r.estimate.seconds):r.passage?.length?'Insufficient data':'No burst';
+ const version=r=>r.trial_method?.split('-').pop()??'';
+ const trialSource=r=>' ('+version(r)+(r.trial_replay?' replay)':' live)');
+ const timingText=e=>e?.timing?' · Timing '+guessName(e.timing)+(e.timing.weak&&e.timing.guess!=='unclear'?' (weak)':''):'';
+ const combined=e=>'Shape '+guessName(e)+timingText(e);
+ const trialText=r=>r.estimate?(r.estimate.timing?combined(r.estimate):guessName(r.estimate))+' at '+seconds(r.estimate.seconds):r.passage?.length?'Insufficient data':'No burst';
  const walkName=r=>(r.direction==='down'?'Downstairs #':'Upstairs #')+r.number;
  const seconds=v=>Number.isFinite(v)?(Math.round(v*10)/10).toFixed(1)+' s':'—';
  let playing=null, latestWalk=null, activity=null;
  function write(id,value){
   const n=el(id);
   if(n.textContent!==value)n.textContent=value;
+ }
+ // The map illustrates a whole route. It never interpolates a person's location.
+ let preview=null;
+ function selectMap(on){
+  el('wcPlan').hidden=!on;
+  el('wcScope').hidden=on;
+  el('wcPlanTab').setAttribute('aria-pressed',String(on));
+  el('wcScopeTab').setAttribute('aria-pressed',String(!on));
+  if(!on)preview=null;
+  if(current)compare(current,false);
+ }
+ el('wcPlanTab').onclick=()=>selectMap(true);
+ el('wcScopeTab').onclick=()=>selectMap(false);
+ const demos=[['up',el('wcToPC')],['down',el('wcToRouter')]];
+ for(const [way,button] of demos){
+  button.onclick=()=>{
+   if(!current||current.running||button.disabled)return;
+   preview=preview?.way===way?null:{way,until:performance.now()+9000};
+   compare(current,false);
+  };
+ }
+ function renderPlan(w,usable,priority,state){
+  const locked=w.running||!!playing||priority||!usable;
+  if(locked||(preview&&performance.now()>=preview.until))preview=null;
+  const source=!usable?'Offline':playing?'Walk replay':preview?'Preview only':
+    state==='hit'?'Burst logged':state==='rise'?'Sustained activity':state==='early'?'Checking…':'Both ways';
+  const way=preview?.way??'';
+  const plan=el('wcPlan');
+  markSpot(way||playing||!usable||!w.coverage?null:
+    w.running?w.spot:el('wcCoverage').open?selected:null);
+  if(plan.dataset.way!==way){
+   plan.dataset.way=way;
+   write('wcFrom',way==='up'?'ROUTER → PC':way==='down'?'PC → ROUTER':'PC ↔ ROUTER');
+  }
+  write('wcPlanMode',plan.hidden?'':source);
+  write('wcMapLabel',way==='up'?'Router → PC':way==='down'?'PC → Router':priority?'Whole route':'Preview route');
+  for(const [dir,button] of demos){
+   button.disabled=locked;
+   const pressed=String(preview?.way===dir);
+   if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
+  }
  }
  function radar(w,c,connected,inTest){
   const b=c.passage, box=el('wcBurst');
@@ -219,27 +525,30 @@ const stairUI=(()=>{
   if(!b){playing=null;return}
   const guided=inTest&&w.phase==='walk', down=w.direction==='down';
   const usable=connected&&!w.error;
-  const active=usable&&b.active&&(!w.running||(inTest&&c.passage_hits.length>0));
+  const resumed=usable&&b.resumed&&(!w.running||(inTest&&c.passage_hits.length>0));
+  const active=!resumed&&usable&&b.active&&(!w.running||(inTest&&c.passage_hits.length>0));
   const rising=usable&&b.rising&&(!w.running||(inTest&&c.test_rising));
-  if(active||rising)activity={guided,down,hit:active,pc:inTest&&!guided};
-  const eligible=usable&&(!w.running||(inTest&&c.passage_hits.length>0));
-  const trial=eligible?b.trial?.current:null;
-  const checking=eligible&&b.trial?.checking;
-  const predicted=!w.running&&trial&&['up','down'].includes(trial.guess);
-  el('wcTrialBox').hidden=!(trial||checking);
-  write('wcTrialTitle',trial?'Signal estimate · '+guessName(trial):'Checking direction…');
-  write('wcTrialHint',trial?'Experimental · Wi-Fi cannot confirm a person or location.':'Waiting for the signal to settle.');
+  const gradual=usable&&b.gradual&&(!w.running||(inTest&&c.gradual!=null));
+  const short=b.short;
+  const quick=usable&&short?.active&&(!w.running||
+    ((inTest||w.phase==='spot-move'||w.phase==='spot-finish')&&c.first_short!=null));
+  const early=resumed||gradual||quick||(usable&&b.early&&(!w.running||(inTest&&c.test_early)));
+  el('wcShort').hidden=!short||!!playing;
+  if(short){
+   el('wcShort').dataset.on=String(!!quick);
+   write('wcShortName',quick?'Short activity detected':'Short activity · 3 s');
+   const ago=short.age==null?'':short.age<60?' · '+short.age+' s ago':' · '+Math.floor(short.age/60)+' min ago';
+   write('wcShortLast',!usable?'Paused':short.count+' signals this session'+(quick?' · Now':ago));
+  }
+  const quiet=usable&&b.quiet&&(!w.running||(inTest&&c.passage_hits.length>0));
+  if(active||rising||early)activity={guided,down,hit:active,quick:quick&&!resumed&&!gradual&&!active&&!rising,early:early&&!rising&&!active,pc:inTest&&!guided};
   const rate=usable?b.rate:null;
-  let state=!usable?'off':active?'hit':rising?'rise':!b.ready?'warm':'idle';
-  let hint=guided?(down?'Downstairs':'Upstairs')+' route selected · Animation shows signal stages only.':
-    w.running?'Only activity after the cue counts toward this test.':'Wi-Fi activity can have other causes. Direction unknown.';
-  if(w.phase==='pc')hint='Seated check · Bursts here may be false alarms.';
-  const age=b.age===null?'':b.age<60?' · Last '+b.age+' s ago':' · Last '+Math.floor(b.age/60)+' min ago';
-  let total=inTest?'This test · '+burstText(c.passage_hits):
-    b.count+(b.count===1?' burst':' bursts')+' since start'+(connected?age:'');
-  let tag='STAIR RADAR · LIVE';
-  if(!usable){tag='STAIR RADAR · PAUSED';hint='Waiting for a fresh connection.'}
-  const priority=!!activity||!!signal?.active||!!trial||!!checking;
+  let state=!usable?'off':active?'hit':rising?'rise':early?'early':quiet?'quiet':!b.ready?'warm':'idle';
+  const age=b.age==null?'':b.age<60?' · Last '+b.age+' s ago':' · Last '+Math.floor(b.age/60)+' min ago';
+  const count=inTest?c.passage_hits.length:b.count;
+  let total=count+(count===1?' burst':' bursts')+(inTest?' this test':' this session'+(connected?age:''));
+  let tag=usable?'STAIR ACTIVITY · LIVE':'STAIR ACTIVITY · PAUSED';
+  const priority=!!activity;
   if(w.running||!usable||priority||playing?.walk!==latestWalk)playing=null;
   if(playing){
    const t=(performance.now()-playing.start)*.003;
@@ -249,40 +558,58 @@ const stairUI=(()=>{
     const hit=r.passage?.[0];
     state=hit!=null&&t>=hit&&t<hit+6?'hit':
       r.rise!=null&&t>=r.rise&&t<(hit??r.rise+8)?'rise':'idle';
-    tag='RADAR · REPLAY ×3';
+    tag='ACTIVITY REPLAY ×3';
     total=walkName(r)+' · '+seconds(t)+' / '+seconds(r.seconds);
-    hint='Saved '+(r.direction==='down'?'downstairs':'upstairs')+' walk · Illustrative timing replay. Live alerts take priority.';
    }
   }
-  if(predicted){
-   state='hit';
-   hint='Direction estimated from beacon changes alone.';
-  }
-  const routed=guided||!!playing||!!predicted;
-  const descending=playing?latestWalk.direction==='down':predicted?trial.guess==='down':down;
-  box.dataset.direction=descending?'down':'up';
-  const routeTitle=descending?'Downstairs walk':'Upstairs walk';
-  const title=state==='off'?'Signal unavailable':state==='warm'?'Collecting signal…':
-    predicted?(descending?'Possible downstairs movement':'Possible upstairs movement'):
-    state==='hit'?(routed?routeTitle+' · Burst detected':'Wi-Fi burst detected'):
-    state==='rise'?(routed?routeTitle+' · Activity rising':'Activity rising'):
-    playing?'Replaying walk':guided?'Listening for a burst':w.running?'Monitoring signal':'Watching the stairs';
+  renderPlan(w,usable,priority,state);
+  const titles={off:'Signal unavailable',warm:'Collecting signal…',early:resumed?'Activity resumed':gradual?'Gradual rise':quick?'Possible movement':'Checking for movement',
+    rise:'Sustained activity',hit:'Possible passage detected',quiet:'Signal settled',
+    idle:playing?'Replaying walk':w.running?'Monitoring signal':'Watching the stairs'};
+  const hints={off:'Waiting for fresh Wi-Fi readings.',warm:'Building a baseline before counting bursts.',
+    early:resumed?'Another signal change followed a brief lull. A second passage is unconfirmed.':gradual?'Wi-Fi activity built up gradually. Provisional only. No burst counted.':quick?'A brief change in the Wi-Fi signal. A full passage is counted separately.':'An initial signal change. Waiting for it to continue.',
+    rise:'The signal has kept changing. Waiting for it to slow down.',
+    hit:'One Wi-Fi burst logged. Other activity can cause a similar signal.',
+    quiet:'Beacon changes have slowed. Watching for the next burst.',
+    idle:'Watching for short movements and full passages. Some spots may be outside signal coverage.'};
   box.dataset.state=state;
-  box.dataset.guided=String(routed);
   box.dataset.replay=String(!!playing);
   write('wcModeTag',tag);
-  write('wcStatus',title);
-  write('wcHint',hint);
+  write('wcStatus',titles[state]);
+  write('wcHint',playing?'Saved signal stages. Live activity takes priority.':
+    w.phase==='pc'?'Seated check · Bursts here may be false alarms.':hints[state]);
   write('wcTotal',total);
+  const level={early:1,rise:2,hit:3,quiet:4}[state]??0;
+  for(let i=1;i<=4;i++){
+   const step=el('wcStep'+i);
+   const mode=level===i?'current':level>i?'past':'pending';
+   if(step.dataset.mode!==mode)step.dataset.mode=mode;
+  }
   el('wcLiveRate').hidden=!!playing;
   write('wcRate',rate===null?'Waiting for fresh beacons':rate+'% of beacon readings changed in the last 8 s');
   el('wcBar').style.width=(rate??0)+'%';
+  el('wcGradual').hidden=!!playing||c.free_seconds==null;
+  const time=c.free_seconds??0;
+  write('wcGradualTotal','Gradual rises outside tests · '+(c.free_count??0)+' in '+Math.floor(time/60)+'m '+time%60+'s');
+  const gradualLog=c.gradual_log??[];
+  write('wcGradualList',gradualLog.map(g=>g.stamp+' · '+g.rates.join('% → ')+'% · '+
+    (g.guided?'During test':'Outside tests')).join('\n')||'No gradual rises logged yet.');
+  const follow=c.last_resumed;
+  el('wcResumed').hidden=!follow;
+  if(follow)write('wcResumed','Last resumed activity · '+follow.stamp+' · '+seconds(follow.after_seconds)+
+   ' after a burst'+(follow.guided?' · Test':'')+' · Provisional');
+  const log=c.passages??[];
+  el('wcAuto').hidden=!!playing;
+  const description=r=>r.stamp+' · '+r.duration+' s burst'+(r.guided?' · Test':'');
+  write('wcAutoLast',log.length?'Last logged · '+description(log[0]):'No bursts logged yet');
+  write('wcAutoList',log.map(r=>description(r)+(r.early_lead!=null?' · Early cue '+r.early_lead+' s before log':'')).join('\n'));
   const r=inTest?{seconds:w.elapsed,rise:c.rise,passage:c.passage_hits,fresh:w.fresh,gaps:w.gaps}:latestWalk;
-  el('wcSummary').hidden=!r;
+  el('wcSummary').hidden=!r||(!inTest&&!playing&&!!c.passages?.length);
+  el('wcReplayRow').hidden=!r||(!inTest&&priority);
   if(!r)return;
   const burst=r.passage?.[0];
   const lead=inTest?(burst==null?null:Math.max(0,w.elapsed-burst)):r.lead;
-  write('wcSummaryName',inTest?(guided?routeTitle:'Current PC check'):walkName(r)+' · '+r.stamp);
+  write('wcSummaryName',inTest?(guided?'Current walk':'Current PC check'):'Last guided test · '+walkName(r));
   write('wcDurationTitle',inTest?'Elapsed':'Duration');
   write('wcDuration',seconds(r.seconds));
   write('wcRise',seconds(r.rise));
@@ -291,20 +618,16 @@ const stairUI=(()=>{
   write('wcLead',seconds(lead));
   write('wcFresh',String(r.fresh??'—'));
   write('wcGaps',String(r.gaps??'—'));
-  const estimate=c.estimates?.[0];
-  const currentGuess=estimate&&estimate.burst===c.passage_hits[0]?estimate:null;
-  write('wcGuess',inTest?(currentGuess?'Signal estimate · '+guessName(currentGuess)+' at '+seconds(currentGuess.seconds):''):
-   'Signal estimate · '+trialText(r)+(r.trial_replay?' (replay)':' (live)'));
   write('wcSource',inTest?(guided?'Timed from “Walk now”':'Timed from the start of the check'):
    ((r.limited?'Limited data · ':'')+(r.passage_replay?'Burst and rise from replay':
-     (burst==null?'No live burst':'Burst logged live')+(r.rise_replay?' · Rise from replay':''))+
-     ' · Main '+hitText(r.main)+' · Adaptive '+hitText(r.relative)+(r.replay?' (replay)':'')));
+     (burst==null?'No live burst':'Burst logged live')+(r.rise_replay?' · Rise from replay':''))));
   el('wcReplay').hidden=!!w.running||!r.seconds;
   el('wcReplay').disabled=!usable||priority;
   write('wcReplay',playing?'Back to live':'Replay on radar');
  }
  el('wcReplay').onclick=()=>{
   if(!current||current.running||!latestWalk||activity||el('wcReplay').disabled)return;
+  preview=null;
   playing=playing?null:{walk:latestWalk,start:performance.now()};
   compare(current,false);
  };
@@ -315,7 +638,7 @@ const stairUI=(()=>{
   latestWalk=c.recent.find(r=>!r.pc)??null;
   const last=c.recent[0], host=el('wcRows');
   el('wcTitle').textContent='Test history · '+c.total+' saved';
-  el('wcLatest').textContent=last?(last.pc?'PC check #'+last.number:walkName(last))+' · Main '+hitText(last.main)+' · Adaptive '+hitText(last.relative)+(last.replay?' (replay)':'')+(last.passage?' · Burst '+burstText(last.passage)+(last.passage_replay?' (replay)':''):''):'Your results will appear here';
+  el('wcLatest').textContent=last?(last.pc?'PC check #'+last.number:walkName(last))+' · Burst '+burstText(last.passage??[]):'Your results will appear here';
   const row=(style='')=>{const item=document.createElement('div');item.className='wcRow '+style;host.append(item);return item};
   function cell(p,text,style=''){
    const span=document.createElement('span');span.className=style;span.textContent=text;p.append(span);return span;
@@ -323,9 +646,15 @@ const stairUI=(()=>{
   const stats=c.validation;
   if(stats){
    const results=(label,v)=>label+' · '+v.correct+' correct · '+v.wrong+' wrong · '+v.unclear+' unclear · '+v.missed+' missed';
-   const liveCount=Object.values(stats).flatMap(Object.values).reduce((sum,n)=>sum+n,0);
-   write('wcValidation',liveCount?'Live direction checks · '+results('Up',stats.up)+' / '+results('Down',stats.down):
-    'Live direction checks begin with the next walk. Replays are excluded.');
+   const count=v=>Object.values(v).flatMap(Object.values).reduce((sum,n)=>sum+n,0);
+   const score=v=>(v.up.correct+v.down.correct)+'/'+count(v)+' correct';
+   const previous=c.previous_validation;
+   const summary=v=>count(v)?score(v)+' · '+results('Up',v.up)+' / '+results('Down',v.down):
+    'No guided walks yet';
+   write('wcValidation','Live direction checks · Shape '+version(c)+' · '+summary(stats)+
+    (c.timing_validation?'\nTiming · '+summary(c.timing_validation):'')+
+    (previous&&count(previous)?'\nPrevious live checks · v1 · '+score(previous):'')+
+    '\nAutomatic estimates and replays are excluded.');
   }
   host.replaceChildren();
   if(!last)return;
@@ -336,6 +665,8 @@ const stairUI=(()=>{
    const name=cell(item,(r.pc?'PC #'+r.number:walkName(r))+' · '+r.seconds.toFixed(1)+' s');
    name.append(document.createElement('br'));cell(name,r.stamp,'wcMuted');
 
+   if(r.corrected)cell(name,' · Corrected route','wcReplay');
+   if(r.outcome)cell(name,outcome(r),'wcEstimate');
    cell(item,hitText(r.main),r.main.length?'wcHit':'wcMuted');
    const sensitive=cell(item,hitText(r.relative),r.relative.length?'wcTrial':'wcMuted');
    if(r.replay)cell(sensitive,'Replay','wcReplay');
@@ -343,7 +674,7 @@ const stairUI=(()=>{
    if(why){sensitive.append(document.createElement('br'));cell(sensitive,why,'wcMuted')}
    const burst=cell(item,r.passage?burstText(r.passage):'—',r.passage?.length?'wcBlue':'wcMuted');
    if(r.passage_replay)cell(burst,'Replay','wcReplay');
-   if(!r.pc)cell(burst,'Estimate · '+trialText(r)+(r.trial_replay?' (replay)':''),'wcEstimate');
+   if(!r.pc)cell(burst,'Estimate · '+trialText(r)+trialSource(r),'wcEstimate');
    const detail=cell(item,r.reason+' · '+r.fresh+' updates','wcWhy');
    detail.append(document.createElement('br'));
    cell(detail,'Rise '+seconds(r.rise)+(r.rise_replay?' (replay)':'')+
@@ -370,21 +701,163 @@ const stairUI=(()=>{
   show('wcAlt',c.relative_hits,c.relative_count,c.active);
   radar(w,c,!offline&&!blocked,inTest);
  }
+ const names={"door": "PC area", "hall": "Approach", "entry": "Checkpoint 2", "rail": "Midpoint", "plants": "Checkpoint 3", "flat": "Before stairs", "base": "Stair base", "router": "Router"};
+ const locations={
+  "door": "A · Near your starting point by the PC.",
+  "hall": "B · Between checkpoints 1 and 2.",
+  "entry": "C · At the second landmark.",
+  "rail": "D · Between checkpoints 2 and 3.",
+  "plants": "E · At the third landmark.",
+  "flat": "F · Between checkpoints 3 and 4, away from the stairs.",
+  "base": "G · On level ground beyond the last step.",
+  "router": "H · Near the router on the lower floor."
+};
+ const order=Object.keys(names);
+ let selected='hall',marked;
+ el('wcCoverage').ontoggle=()=>{if(current)compare(current,blocked)};
+ const nextSpot=()=>order[order.indexOf(selected)+1];
+ function markSpot(key){
+  if(marked===key)return;
+  marked=key;
+  el('wcPins').setAttribute('visibility',key?'visible':'hidden');
+  for(const k of order)el('pin_'+k).dataset.selected=String(k===key);
+  write('wcChosenNote',key?'Selected · '+names[key]+'.':'');
+ }
+ const spotLabels={missed:'No short signal',detected:'Short activity detected',limited:'Missing readings · Retry',noisy:'Activity during baseline · Retry',stopped:'Stopped early'};
+ function renderCoverage(w,offline){
+  const data=w.coverage;
+  el('wcCoverage').hidden=!data||w.running;
+  if(!data||w.running)return;
+  let tested=0;
+  for(const key of order){
+   const result=data.points[key],button=el('spot_'+key);
+   button.disabled=!result||sending;
+   const pressed=String(selected===key);
+   if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
+   if(!result){write('score_'+key,'Unavailable');continue}
+   if(result.attempts)tested++;
+   write('score_'+key,result.attempts?result.hits+'/'+result.attempts+' detected':result.last?'Retry':'Untested');
+   el('score_'+key).dataset.result=result.last??'';
+  }
+  write('wcProgress',tested+' of '+order.length+' tested · Manual locations');
+  write('spotGuide',locations[selected]);
+  write('wcSpotStart','Test '+names[selected].toLowerCase()+' · 20 s');
+  el('wcSpotStart').disabled=offline||blocked||sending||!data.points[selected]||signal?.coverage!=='ready';
+  const next=nextSpot();
+  el('wcSpotNext').hidden=!next;
+  el('wcSpotNext').disabled=sending;
+  if(next)write('wcSpotNext','Next · '+locations[next][0]+' · '+names[next]);
+  const r=data.last;
+  write('wcSpotLast',r&&r.spot===selected&&names[r.spot]?'Last check · '+names[r.spot]+' · '+spotLabels[r.status]+(r.status==='detected'?' at '+seconds(r.hit):''):'');
+  const past=Object.entries(data.legacy||{}).map(([key,p])=>
+   (key==='landing'?'Landing':'Stairway')+' · '+(p.attempts?p.hits+'/'+p.attempts+' detected':spotLabels[p.last]));
+  write('wcLegacy',past.length?'Previous map · '+past.join(' · ')+' (kept separate)':'');
+ }
+ function chooseSpot(key){
+  if(!key||!current||current.running||sending)return;
+  selected=key;preview=null;playing=null;
+  renderCoverage(current,blocked);
+  selectMap(true);
+ }
+ for(const key of order){
+  el('spot_'+key).onclick=()=>chooseSpot(key);
+  el('pin_'+key).onclick=()=>{
+   if(current?.running)return;
+   chooseSpot(key);
+   el('wcCoverage').scrollIntoView?.({block:'nearest'});
+  };
+ }
+ el('wcSpotNext').onclick=()=>chooseSpot(nextSpot());
+ el('wcSpotStart').onclick=()=>submitTest('spot-'+selected);
+ const checkpoints=['1','2','3','4','Router'];
+ const turnTips=[
+  'Walk to checkpoint 2. Tap Mark 2 as you pass it, or skip.',
+  'Continue to checkpoint 3. Tap Mark 3 if safe, or skip.',
+  'Mark 4 on level ground well before the stairs. Put your phone away before descending.'
+ ];
+ let turnReportKey='';
+ function turnReport(r){
+  const key=JSON.stringify(r);
+  if(key===turnReportKey)return;
+  turnReportKey=key;
+  write('turnSummary',(r.arrived?'Last turn walk · '+seconds(r.marks[4]):'Incomplete walk · No confirmed arrival')+' · '+r.stamp);
+  const event=(label,time)=>{
+   if(time==null)return label+' unavailable';
+   const i=r.marks.findIndex((x,i)=>i>0&&x!=null&&time<=x);
+   const span=i>0&&r.marks[i-1]!=null?' ('+checkpoints[i-1]+' → '+checkpoints[i]+')':'';
+   return label+' '+seconds(time)+span;
+  };
+  const cues=[];
+  if(r.first_short!=null){
+   const near=r.marks.findIndex((x,i)=>i>0&&i<4&&x!=null&&Math.abs(x-r.first_short)<=1);
+   const name='First short signal'+(r.short_replay?' (replay)':'');
+   cues.push(near>0?name+' '+seconds(r.first_short)+' (near tap '+checkpoints[near]+')':event(name,r.first_short));
+  }
+  if(r.rise!=null)cues.push(event('First rise',r.rise));
+  if(r.gradual!=null)cues.push(event(r.gradual_replay?'Gradual rise (replay)':'Gradual rise',r.gradual));
+  cues.push(r.burst==null?'No burst confirmed':event('Burst',r.burst));
+  write('turnEvents',cues.join(' · ')+(r.gaps||r.limited?' · Limited readings':''));
+  const host=el('turnLegs');
+  host.replaceChildren();
+  r.legs.forEach((leg,i)=>{
+   const tile=document.createElement('div'),value=document.createElement('b');
+   value.textContent=leg?seconds(leg.seconds):'Unmarked';
+   tile.append(checkpoints[i]+' → '+checkpoints[i+1],value,leg?.rate!=null?leg.rate+'% changed':leg?'Too few readings':'');
+   host.append(tile);
+  });
+  write('turnNote',(r.baseline?.rate!=null?'Standing still · '+r.baseline.rate+'% changed. ':'')+
+   'Percentages show changes between fresh beacon readings. Times use your taps. Signal decisions can lag behind movement.');
+ }
+ function paintTurns(w,offline){
+  const active=Array.isArray(w.turn_times)&&w.running;
+  const moving=active&&w.phase==='walk'&&!w.error;
+  const count=active?w.turn_times.length:0;
+  const locked=sending||offline;
+  panel.dataset.turns=String(active);
+  el('turnPanel').hidden=!w.compare||(w.running&&!active);
+  el('turnIntro').hidden=active;
+  el('turnRun').hidden=!active;
+  el('turnStart').disabled=locked||blocked||signal?.coverage!=='ready';
+  el('turnReport').hidden=active||!w.turn_report;
+  if(!active&&w.turn_report)turnReport(w.turn_report);
+  write('turnMessage',w.error||issue||(offline?'Reconnecting to PC…':blocked||signal?.coverage!=='ready'?'Waiting for Wi-Fi readings.':''));
+  if(!active)return;
+  const next=2+count;
+  write('turnTrack',moving?'1 · Start'+w.turn_times.map((t,i)=>'   /   '+(i+2)+' · '+(t==null?'Skipped':seconds(t))).join(''):'TURN WALK · 1 → ROUTER');
+  write('turnCue',w.error?'Retry saving':!moving?'Stay still at 1 · '+w.seconds+' s':next<=4?'Walk now · '+w.seconds+' s':'Continue to the router');
+  write('turnTip',w.error?'The PC still has the recording.':!moving?'Checkpoint 1 starts automatically at zero. Tap only if safe.':
+    next<=4?turnTips[count]:'Put the phone away while on the stairs. Tap Save once you are safely beside the router.');
+  el('turnActions').hidden=!moving;
+  el('turnActions').style.visibility=next>4?'hidden':'visible';
+  write('turnMark','Mark '+next);
+  el('turnMark').disabled=el('turnSkip').disabled=locked;
+  el('turnSave').hidden=!moving;
+  el('turnSave').disabled=el('turnStop').disabled=locked;
+  write('turnStop',w.error?'Retry save':'End early');
+ }
+ el('turnStart').onclick=()=>submitTest('turns');
+ el('turnMark').onclick=()=>submitTest('mark');
+ el('turnSkip').onclick=()=>submitTest('skip');
+ el('turnStop').onclick=()=>submitTest('walk');
+ el('turnSave').onclick=()=>submitTest('walk','router');
  function paint(w,offline=false){
   if(!w){activity=null;playing=null;panel.hidden=true;current=null;return}
   if(current?.id!==w.id)issue='';
+  const wasTurn=!!current?.turn_times;
+  const wasSpot=current?.running&&current.spot;
   current=w;panel.hidden=false;
+  panel.dataset.idle=String(!w.running);
   const running=w.running,prep=w.phase==='prepare',still=w.phase==='still';
-  el('walkCue').textContent=offline?'Reconnecting…':w.error?'Recording needs saving':!running?'Ready to record':prep?'Get downstairs · '+w.seconds+' s':still?'Stay still · '+w.seconds+' s':'Walk now · '+w.seconds+' s';
-  el('walkTip').textContent=offline?'Waiting for the PC. The timer runs on the PC.':!running?'At the PC, choose Walk downstairs. At the router, choose Walk upstairs.':prep?'Reach the router before the still period.':still?'Stand beside the router until Walk now appears.':'Stop once safely at the PC. Auto-save after 3 minutes of walking.';
+  el('walkCue').textContent=offline?'Reconnecting…':w.error?'Recording needs saving':!running?'Record a walk':prep?'Get downstairs · '+w.seconds+' s':still?'Stay still · '+w.seconds+' s':'Walk now · '+w.seconds+' s';
+  el('walkTip').textContent=offline?'Waiting for the PC. The timer runs on the PC.':!running?'Automatic monitoring is on. Use these buttons to label a walk.':prep?'Reach the router before the still period.':still?'Stand beside the router until Walk now appears.':'Stop once safely at the PC. Auto-save after 3 minutes of walking.';
   const pc=running&&w.phase==='pc';
   const down=running&&w.direction==='down';
-  el('walkHead').textContent=pc?'PC CHECK · NO WALKING':!running?'STAIR TEST · CHOOSE A DIRECTION':down?'STAIR TEST · PC → DOWNSTAIRS':'STAIR TEST · DOWNSTAIRS → PC';
+  el('walkHead').textContent=pc?'PC CHECK · NO WALKING':!running?'OPTIONAL GUIDED TEST':down?'STAIR TEST · PC → DOWNSTAIRS':'STAIR TEST · DOWNSTAIRS → PC';
   el('walkDown').hidden=running;
   el('walkDown').disabled=offline||sending||blocked;
   if(down&&!offline&&!w.error){
    el('walkCue').textContent=(still?'Stay still · ':'Walk downstairs now · ')+w.seconds+' s';
-   el('walkTip').textContent=still?'Stand beside the PC until the countdown ends.':'Walk normally. Tap Stop & save on your phone once safely beside the router.';
+   el('walkTip').textContent=still?'Stand beside the PC until the countdown ends.':'Walk normally and stop safely beside the router.';
   }
   el('pcCheck').hidden=running;
   el('pcCheck').disabled=offline||sending||blocked||signal?.coverage!=='ready';
@@ -392,27 +865,57 @@ const stairUI=(()=>{
    el('walkCue').textContent='Stay seated · '+w.seconds+' s';
    el('walkTip').textContent='Use your PC normally. Keep the stairs clear. This check saves automatically.';
   }
+  if(w.spot&&names[w.spot])selected=w.spot;
+  renderCoverage(w,offline);
+  if(w.spot&&!offline&&!w.error){
+   const moving=w.phase==='spot-move';
+   write('walkHead','SPOT CHECK · '+names[w.spot].toUpperCase());
+   write('walkCue',(moving?'Move here':w.phase==='spot-finish'?'Stop and hold still':'Stay still')+' · '+w.seconds+' s');
+   write('walkTip',moving?'Walk back and forth nearby on level ground. Stay clear of steps.':
+    w.phase==='spot-finish'?'Stay still until the result appears.':locations[w.spot]);
+  }
+  const arriving=running&&w.phase==='walk'&&!w.error;
+  btn.hidden=arriving;
+  for(const id of ['atPC','atRouter']){
+   el(id).hidden=!arriving;
+   el(id).disabled=sending||offline;
+  }
+  if(arriving&&!offline)el('walkTip').textContent='Once safely at your destination, tap where you finished to stop and save.';
   el('walkDelay').hidden=running;
-  btn.textContent=sending?'Please wait…':w.error?'Retry save':running?'Stop & save':'Walk upstairs';
+  btn.textContent=sending?'Please wait…':w.error?'Retry save':w.spot?'End early':running?'Stop & save':'Walk upstairs';
   btn.classList.toggle('stop',running);btn.disabled=offline||sending||(!running&&blocked);
   compare(w,offline);
+  paintTurns(w,offline);
+  if(wasTurn!==!!w.turn_times)panel.scrollIntoView?.({block:'start'});
+  if(!wasSpot&&running&&w.spot)panel.scrollIntoView?.({block:'start'});
+  if(wasSpot&&!running&&w.coverage){
+   el('wcCoverage').open=true;
+   el('wcCoverage').scrollIntoView?.({block:'start'});
+  }
   const r=w.last;el('walkResult').hidden=!r||!!w.compare;
-  if(r)el('walkResult').textContent='Last test · '+w.saved+' saved this session · '+r.seconds+' s walking · '+r.matches+' route match'+(r.matches===1?'':'es')+(r.reason==='Stopped'?'':' · '+r.reason)+(r.limited?' · Limited data':'');
+  if(r)el('walkResult').textContent='Last guided test · '+w.saved+' saved this session · '+r.seconds+' s walking · '+r.matches+' route match'+(r.matches===1?'':'es')+(r.reason==='Stopped'?'':' · '+r.reason)+(r.limited?' · Limited data':'');
   el('walkError').textContent=w.error||issue||(!running&&blocked?'Waiting for the stair Wi-Fi link.':'');
  }
  btn.onclick=()=>submitTest('walk');
  el('walkDown').onclick=()=>submitTest('down');
  el('pcCheck').onclick=()=>submitTest('pc');
- async function submitTest(kind){
+ el('atPC').onclick=()=>submitTest('walk','pc');
+ el('atRouter').onclick=()=>submitTest('walk','router');
+ async function submitTest(kind,arrival){
+  if(arrival&&(!current?.running||current.phase!=='walk'))return;
   if(!current||sending)return;
-  const action=current.running?'stop':'start',id=current.id;
-  if(current.running&&kind!=='walk')return;
+  const marking=kind==='mark'||kind==='skip';
+  if(marking&&(!current.turn_times||current.phase!=='walk'||current.turn_times.length>=3))return;
+  const action=marking?'mark':current.running?'stop':'start',id=current.id;
+  if(current.running&&kind!=='walk'&&!marking)return;
+  const payload=marking?{id,turn:current.turn_times.length+2,skip:kind==='skip'}:
+     {id,kind,arrival,delay:kind==='walk'&&el('walkPrep').checked?45:0};
   sending=true;issue='';paint(current);
   try{
-   const res=await fetch('WALK_ENDPOINT/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,kind,delay:kind==='walk'&&el('walkPrep').checked?45:0}),signal:AbortSignal.timeout(6000)});
+   const res=await fetch('WALK_ENDPOINT/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(6000)});
    const data=await res.json();
    if(!res.ok)throw Error(data.error||'Check the current timer.');
-   paint(data);
+   if(!marking||(current?.id===id&&current.turn_times.length<=data.turn_times.length))paint(data);
   }catch(e){issue=e.message}
   finally{sending=false;paint(current)}
  };

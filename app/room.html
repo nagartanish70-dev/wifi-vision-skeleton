@@ -230,8 +230,9 @@ const updateStars=(()=>{
  }
  return room=>{
    if(!room || !room.ready || room.error || room.test?.running || !Number.isFinite(room.count)){count=null;return}
-   const fire=count!==null && room.count>count;
-   count=room.count;
+   const value=room.walk?.compare?.passage?.count??room.count;
+   const fire=count!==null && value>count;
+   count=value;
    if(!fire || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    for(let i=0;i<18;i++){
      const a=Math.PI*2*i/18, r=42+Math.random()*78;
@@ -274,31 +275,19 @@ function render(s){
   title=t.stage==='prepare'?'Get ready':walking?'Walk now':'Stay still';
   hint=t.stage==='prepare'?'Go to your crossing point. Keep this tab visible.':walking?'Walk back and forth across the same spot until the countdown ends.':'Hold your position until the walk prompt.';
  }
- if(s.stairs){
-  tag=s.walk?.direction==='down'?'First floor → downstairs · Guided':'Downstairs → first floor · Experimental';
-  title=!s.link_match?'Waiting for the calibrated Wi-Fi':!ready?'Waiting for Wi-Fi':s.score==null?'Gathering readings':s.active?'Possible upstairs arrival':'Watching the stairs';
-  hint='Compares the order of signal changes with your recorded walk. A match does not confirm a person or direction.';
-  if(s.stair_pattern) {
-   title=s.active?(s.walk?.direction==='down'?'Main signal match':'Possible upstairs approach'):title;
-   hint='Watching for the signal dip and recovery seen on three walks. Direction is unverified.';
-  }
-  if(s.score==null && ready) hint='Gathering a local Wi-Fi baseline.';
-  if(ready && s.link_match && !s.active && s.coverage && s.coverage!=='ready'){
-   title=s.coverage==='paused'?'Waiting for beacon updates':'Gathering fresh readings';
-   hint='Insufficient beacon data. Previous matches stay in the counter.';
-  }
- }
+ const passage=s.stairs?s.walk?.compare?.passage:null;
  const radar=s.stairs&&ready&&s.link_match&&typeof stairUI!=='undefined'&&stairUI.activity;
- if(radar){
-  title=radar.hit?'Wi-Fi burst detected':'Activity rising';
-  tag=radar.guided?(radar.down?'Guided downstairs walk':'Guided upstairs walk'):'Stair radar · Experimental';
-  hint=(radar.guided?'The radar follows your selected route.':'The Wi-Fi signal alone cannot establish direction.')+
-       (s.active?' Main also matched.':'');
+ if(s.stairs){
+  tag='Stair activity · Both ways';
+  title=!s.link_match?'Waiting for the calibrated Wi-Fi':!ready?'Waiting for Wi-Fi':
+   radar?(radar.hit?'Possible passage detected':radar.quick?'Possible movement':radar.early?'Checking for movement':'Sustained activity'):
+   !passage?.ready?'Gathering fresh readings':passage.quiet?'Signal settled':'Watching the stairs';
+  hint=radar?'A burst can also come from other Wi-Fi activity.':'Watching for sustained beacon changes followed by a slowdown.';
  }
  byId('action').hidden=!!s.stairs;
  byId('duration').hidden=!!s.stairs || running;
  if(s.error){ title='Signal lost'; hint=s.error; }
- byId('hero').className=running?'running '+(walking?'walk':'hold'):s.active||radar?'walk':'';
+ byId('hero').className=running?'running '+(walking?'walk':'hold'):(s.stairs?radar:s.active)?'walk':'';
  byId('tag').textContent=tag;
  byId('link').textContent=ready?'Live Wi-Fi':s.error?'Disconnected':'Waiting for samples';
  if(byId('status').textContent!==title) byId('status').textContent=title;
@@ -342,13 +331,23 @@ function render(s){
  if(drop) byId('rule').textContent='Alerts require both a sustained drop and a mean below the learned level.';
  byId('channel').textContent=s.channel+(drop?' · '+fixed(s.level)+' dBm':'');
  byId('eventsTitle').textContent=s.trained?'Possible movements':'Signal changes';
- if(s.stairs){
-   byId('metric').textContent='Main route status';
-   byId('score').textContent=!ready?'Offline':s.score==null?'Gathering readings':s.active?'Possible match':s.coverage && s.coverage!=='ready'?'Limited data':'No match';
-   byId('limit').textContent=s.active?fixed(s.score)+' pts · Direction unverified':'Last 60 seconds';
-   byId('eventsTitle').textContent='Main matches since monitor start';
+ if(passage){
+   byId('metric').textContent='Beacon changes';
+   byId('score').textContent=passage.rate==null?'Gathering readings':passage.rate+'%';
+   byId('channel').textContent='8-second average';
+   byId('limit').textContent='Last 60 seconds';
+   byId('eventsTitle').textContent='Wi-Fi bursts this session';
    byId('rule').hidden=false;
-   byId('rule').textContent='Only counted route matches appear on this chart. Ordinary signal changes do not count.';
+   byId('rule').textContent='Each burst counts once. Checking for movement does not change the count.';
+   byId('count').textContent=passage.count;
+   byId('last').textContent=passage.age==null?'No bursts yet':'Last burst '+ageText(passage.age);
+   byId('events').replaceChildren(...passage.events.map(([age,peak])=>{
+    const li=document.createElement('li'),value=document.createElement('span');
+    value.textContent=peak+'% peak';li.append(ageText(age),value);return li;
+   }));
+   byId('plot').setAttribute('aria-label','Share of fresh beacon readings that changed over time');
+   plot({threshold:null,history:passage.history});
+   return;
  }
  byId('count').textContent=s.count;
  byId('last').textContent=running?'Alerts paused during the test':s.last===null?'No alerts yet':'Last alert '+ageText(s.last);
@@ -358,7 +357,7 @@ function render(s){
   li.append(ageText(age),value);
   return li;
  }));
- plot(s.stairs?{...s,threshold:null,history:s.history.map(([age,v])=>[age,v>=s.threshold?v:0])}:s);
+ plot(s);
 }
 let timer, sequence=0;
 async function refresh(){

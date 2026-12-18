@@ -1,5 +1,6 @@
 """Read-only evaluation of the frozen direction trial."""
 from datetime import datetime
+from walk_labels import guided
 from collections import Counter
 from random import Random
 from direction_trial import recorded_trial, METHOD
@@ -36,7 +37,7 @@ def main():
     link=read(HISTORY/f'stairs-{required_references()[0]}.json')['link']
     labels=[]
     print('Stair direction experiment  | ',METHOD)
-    print('The first ten upstairs walks and first descent informed the rule.')
+    print('The rule was developed with recorded walks.')
     print('These are development replays. Only new live tests can check performance.')
     print('The estimator receives beacon changes and timestamps alone.')
     print('A rise starts three 4-second windows, one before and two after the rise.')
@@ -45,7 +46,8 @@ def main():
     print('Simulated loss columns count up/down/unclear/no decision in 25 replays each.\n')
     print('Walk       Estimate   Time      Beacon changes (%)        5% loss     10% loss')
     for label,pattern in [('Up','guided-stair'),('Down','guided-descent'),('PC','pc-control')]:
-        tests=[g for p in sorted(HISTORY.glob(pattern+'-*.json')) if (g:=read(p))['link']==link]
+        tests=(list(guided(HISTORY,link,label.lower())) if label!='PC' else
+               [g for p in sorted(HISTORY.glob(pattern+'-*.json')) if (g:=read(p))['link']==link])
         for i,g in enumerate(tests,1):
             name=f'{label} {i}'
             labels.append((name,g['start_unix'],g['start_unix']+g['cue'],g['start_unix']+g['end']))
