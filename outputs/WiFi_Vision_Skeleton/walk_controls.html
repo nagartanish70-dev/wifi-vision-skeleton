@@ -297,6 +297,11 @@
  #wcRecentLog .alertTime{font-size:14px}
  #wcRecentLog .alertRow:first-child .alertTime{font-size:16px}
 }
+#wcMotion{font:600 13px system-ui;color:#a4d7e9;margin:8px 0;font-variant-numeric:tabular-nums}
+#wcMotion[data-active=true]{color:#ffbe73}
+#wcMotionTrack{height:6px;background:#203b49;border-radius:4px;overflow:hidden;margin-top:7px}
+#wcMotionFill{height:100%;background:currentColor;width:0}
+@media(prefers-reduced-motion:no-preference){#wcMotionFill{transition:width .14s linear}#wcNow{transition:r .14s linear}}
 </style>
 <section id="walkPanel" hidden>
  <section id="turnPanel" hidden aria-label="Timed route">
@@ -363,6 +368,10 @@
     </div>
     <div id="wcSoundNote" role="status"></div>
     <div id="wcHint"></div>
+    <div id="wcMotion" hidden>
+     <div class="wcLine"><span id="wcNowLabel"></span><span id="wcNowRate"></span></div>
+     <div id="wcMotionTrack" aria-hidden="true"><div id="wcMotionFill"></div></div>
+    </div>
     <div id="wcLiveGrid">
      <div id="wcHistoryStrip">
       <div class="wcLine"><b>Recent alerts</b><span>PC time · includes past sessions</span></div>
@@ -548,6 +557,7 @@
       <path class="wcTravel" d="M82 185H105V163H127V141H149V120H171V99H193V77H215V55H238" pathLength="100" stroke-width="5" stroke="#f4ffff" stroke-linecap="round"/>
      </g>
      <g class="wcSignal">
+      <circle id="wcNow" cx="160" cy="120" r="0" stroke-width="3"/>
       <circle class="wcEcho" cx="160" cy="120" r="25" stroke="currentColor" stroke-width="2"/>
       <circle cx="160" cy="120" r="9" fill="#0b2330" stroke="currentColor" stroke-width="1.5"/>
       <circle cx="160" cy="120" r="4" fill="currentColor"/>
@@ -824,7 +834,11 @@ const stairUI=(()=>{
   const resumed=usable&&b.resumed&&(!w.running||(inTest&&c.passage_hits.length>0));
   // Only the detector can increment the count. Orange is a live preview.
   const count=inTest?c.passage_hits.length:b.count;
-  burstActive=!!(usable&&!resumed&&b.active&&count>0&&(!w.running||inTest));
+  // The count and the short-window preview have independent clocks.
+  const live=usable&&b.ready&&Number.isFinite(c.motion?.rate);
+  const moving=live&&c.motion.active&&(!w.running||guided||w.phase==='spot-move');
+  const flash=!c.motion||b.age==null||b.age<1;
+  burstActive=!!(usable&&flash&&!resumed&&b.active&&count>0&&(!w.running||inTest));
   const rising=usable&&b.rising&&(!w.running||(inTest&&c.test_rising));
   const gradual=usable&&b.gradual&&(!w.running||(inTest&&c.gradual!=null));
   const short=b.short;
@@ -841,7 +855,7 @@ const stairUI=(()=>{
   const elevated=quick&&(!w.running||(inTest&&(!renewed||count>0)))&&
     (c.elevated??(b.supported!==false&&b.rate>=35&&(wasWarning||renewed)));
   const pathCue=(!w.running||(inTest&&w.elapsed>=3))&&c.route_cue;
-  warningActive=!!(usable&&b.ready&&!burstActive&&(early||rising||gradual||resumed||elevated||pathCue));
+  warningActive=!!(usable&&b.ready&&!burstActive&&(moving||early||rising||gradual||resumed||elevated||pathCue));
   // Use live colors before replay can override the display. Checking and
   // sustained are both orange. Reconnecting starts a silent baseline.
   liveColor(!usable||!b.ready?null:burstActive?'green':warningActive?'orange':'idle');
@@ -873,6 +887,15 @@ const stairUI=(()=>{
     total=walkName(r)+' · '+seconds(t)+' / '+seconds(r.seconds);
    }
   }
+  const showLive=live&&!playing;
+  el('wcMotion').hidden=!showLive;
+  el('wcMotion').dataset.active=String(!!moving);
+  const pct=showLive?c.motion.rate:0;
+  write('wcNowLabel',moving?'Live · Possible movement':'Live · Monitoring');
+  write('wcNowRate',pct+'% beacon changes · 1.6 s');
+  el('wcMotionFill').style.width=pct+'%';
+  el('wcNow').setAttribute('r',showLive&&pct?12+.9*pct:0);
+  el('wcNow').setAttribute('stroke',moving?'#ffbe73':'#80bcde');
   paintTimeline(c.timeline,usable&&!playing);
   el('wcShort').hidden=!short||!!playing;
   renderPlan(w,usable,priority,state);
@@ -880,7 +903,7 @@ const stairUI=(()=>{
     early:'Possible movement',rise:'Sustained Wi-Fi change',hit:!playing&&c.passages?.[0]?.followup?'Second burst detected':'Stair burst logged',quiet:'Signal settled',
     idle:playing?'Replaying walk':w.running?'Monitoring signal':'Watching the stairs'};
   const hints={off:'Waiting for fresh Wi-Fi readings.',warm:'Building a baseline before counting bursts.',
-    early:renewed&&elevated?'Fresh activity after the burst. No new burst counted.':
+    early:moving?'Fresh Wi-Fi changes. The burst count stays separate.':renewed&&elevated?'Fresh activity after the burst. No new burst counted.':
       pathCue==='driver'?'Adapter readings shifted while beacons stayed flat. Possible movement only.':
       pathCue?'Several Wi-Fi readings changed together. No new burst counted.':
       'Early warning · No new burst counted. Other Wi-Fi activity can look similar.',

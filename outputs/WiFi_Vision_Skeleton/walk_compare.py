@@ -6,6 +6,7 @@ from walk_labels import load_record, direction as actual_direction
 from route_match import StairPattern
 from direction_trial import METHOD, TIMING_METHOD, MAP_METHOD, LEGACY_METHOD, recorded_trial
 from route_cue import RouteCue
+from live_motion import LiveMotion
 from passage import Passage, recorded_hits, recorded_rise
 
 
@@ -46,7 +47,7 @@ class SignalTimeline:
         self.warning=False
         self.elevated=False
 
-    def observe(self,t,p,route_warning):
+    def observe(self,t,p,route_warning,moving=False):
         if not p.ready or p.fresh is None or t-p.fresh>=.65:
             self.followup.clear()
             self.hold_until=None
@@ -77,7 +78,7 @@ class SignalTimeline:
             or (self.hold_until is not None and t<=self.hold_until)))
         self.warning=bool(not green and (p.rising or p.early_until is not None
                           or p.gradual_at is not None or resumed or route_warning or self.elevated))
-        level=2 if p.matched else 1 if self.warning else 0
+        level=2 if p.matched else 1 if self.warning or moving else 0
         second=int(t)
         rate=p.short.rate
         if self.bins and self.bins[-1][0]==second:
@@ -100,6 +101,7 @@ class Compare:
         self.passage=Passage()
         self.route_cue=RouteCue(self.shadow.link)
         self.timeline=SignalTimeline()
+        self.motion=LiveMotion()
         self.recent=deque(maxlen=12)
         self.total=0
         self.pc_total=0
@@ -201,6 +203,7 @@ class Compare:
         self.shadow.reset()
         self.passage.reset()
         self.route_cue.reset()
+        self.motion.reset()
         self.test_rising=self.test_early=False
 
     def begin(self):
@@ -282,7 +285,8 @@ class Compare:
         p=self.passage
         self.route_cue.observe(t,values,counter,p.matched,
                                p.rising or p.gradual_at is not None or p.early_until is not None,p)
-        self.timeline.observe(t,p,self.route_cue.state(t))
+        self.motion.observe(t,values,counter)
+        self.timeline.observe(t,p,self.route_cue.state(t),self.motion.active)
         # Time only fresh samples outside tests. A pause or restart never adds exposure.
         if cue is not None or not self.passage.ready:
             self.free_sample=None
@@ -323,7 +327,7 @@ class Compare:
                     rise=self.rise,gradual=self.gradual,test_rising=self.test_rising,
                     first_short=self.first_short,gradual_log=list(self.gradual_log),
                     last_resumed=self.last_resumed,free_seconds=int(self.free_seconds),free_count=self.free_count,
-                    timeline=self.timeline.state(t),
+                    timeline=self.timeline.state(t),motion=self.motion.state(t),
                     walk_model_loaded=self.route_cue.learned.weights is not None,
                     walk_model_support=self.route_cue.learned.active(t) and self.route_cue.state(t) is not None,
                     elevated=bool(self.timeline.elevated and self.passage.ready
