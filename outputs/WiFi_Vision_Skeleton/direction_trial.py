@@ -96,7 +96,8 @@ class DirectionTrial:
         if burst.rising and self.anchor is None:
             self.anchor = t
         if burst.matched:
-            self.pending = self.anchor
+            # Sustained ramps can confirm directly from a gradual warning.
+            self.pending = self.anchor if self.anchor is not None else burst.confirmed_rise
             self.result = self.at = None
         if not burst.rising:
             self.anchor = None

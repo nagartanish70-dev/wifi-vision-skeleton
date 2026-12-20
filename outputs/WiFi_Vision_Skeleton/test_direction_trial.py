@@ -114,7 +114,7 @@ class DirectionTests(unittest.TestCase):
                 for i in range(410):
                     t=i/10
                     if 220<=i<260 and i%3==0 or 260<=i<300 and i%3!=0 or 300<=i<340 and i%3==0:
-                        b=-125-b
+                        b=-128-b
                     v=[-61,-61,b]
                     main.observe(t,v,i)
                     s.compare.observe(t,v,i,main,s.cue)

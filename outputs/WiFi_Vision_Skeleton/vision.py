@@ -109,6 +109,10 @@ def main():
                 print('Experimental upstairs route monitor enabled',flush=True)
         except (KeyError,TypeError,OSError,ValueError,RuntimeError) as exc:
             p.error(str(exc))
+    if route_reader:
+        # Leave the RF diagnostics available in memory, but do not write
+        # unrelated room disturbances to disk while watching the stairs.
+        engine.on_disturbance=None
     if a.room_trial and not route:
         if not room:
             p.error('--room-trial requires live RSSI.')
@@ -223,7 +227,9 @@ def main():
                                 save_new(ROOT.parent/'history'/f'gradual-rise-{time.time_ns()}.json',event)
                             except OSError as exc:
                                 history.error=f'Could not log gradual rise: {exc}'
-                        if burst.short.triggered:
+                        # Keep isolated RF changes in memory for signal checks.
+                        # Only a user-started test needs a separate short-event file.
+                        if burst.short.triggered and walk.running:
                             from recordings import save_new
                             try:
                                 save_new(ROOT.parent/'history'/f'short-motion-{time.time_ns()}.json',
@@ -238,6 +244,7 @@ def main():
                                        observed_unix=time.time(),duration=now-burst.burst_start,
                                        early_lead=burst.early_lead,rise_lead=burst.rise_lead,
                                        peak_rate=burst.peak,settled_rate=burst.settled,
+                                       followup=burst.return_hit,
                                        during_test=cue is not None and burst.after(cue))
                             walk.compare.note_passage(event)
                             try:
@@ -298,7 +305,10 @@ def main():
                     now=time.monotonic()
                     engine.feed(s,now)
                     if room:
-                        room.feed(s,now)
+                        if route_reader:
+                            room.track_link(s,now)
+                        else:
+                            room.feed(s,now)
                         if route and not route_reader:
                             route.feed(now,s)
                             log_route()
@@ -410,7 +420,7 @@ def main():
                             kind=payload.get('kind','walk')
                             if isinstance(kind,str) and kind.startswith('spot-') and route.state(now)['coverage']!='ready':
                                 raise ValueError('Wait for fresh beacon data before a spot check.')
-                            if kind=='turns' and route.state(now)['coverage']!='ready':
+                            if kind in ('turns','turns-up') and route.state(now)['coverage']!='ready':
                                 raise ValueError('Wait for fresh beacon data before the turn walk.')
                             if kind=='pc' and route.state(now)['coverage']!='ready':
                                 raise ValueError('Wait for fresh beacon data before a PC check.')

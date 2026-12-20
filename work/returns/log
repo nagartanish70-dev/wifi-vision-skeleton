@@ -1,0 +1,38 @@
+stair-debug-1797752553 581
+13:11:17 off 14 1
+Counted bursts 0 53% samples orange 0 missed 0
+stair-debug-1797760190 2930
+15:14:50 off null 0
+15:15:57 orange 21 0
+15:16:05 green 44 1
+15:16:11 off 13 1
+15:16:38 orange 16 1
+15:16:48 green 39 2
+15:16:54 off 8 2
+15:18:25 orange 28 2
+15:18:31 green 38 3
+15:18:37 off 28 3
+15:18:38 orange 27 3
+15:18:42 green 36 4
+15:18:48 off 13 4
+Counted bursts 4 53% samples orange 0 missed 0
+stair-debug-17977571069 2896
+14:23:27 off null 0
+14:27:21 orange 22 0
+14:27:28 green 40 1
+14:27:34 off 4 1
+14:28:01 orange 27 1
+14:28:09 green 38 2
+14:28:15 off 13 2
+Counted bursts 2 53% samples orange 0 missed 0
+turn-walk-179775505 400
+13:53:35 off null 0
+13:54:02 orange 14 0
+13:54:14 green 32 1
+Counted bursts 1 53% samples orange 0 missed 0
+turn-walk-179775510 384
+13:54:24 off null 0
+13:54:44 orange 19 0
+13:54:52 green 41 1
+13:54:58 off 22 1
+Counted bursts 1 53% samples orange 0 missed 0

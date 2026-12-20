@@ -87,7 +87,7 @@ class Display(BaseHTTPRequestHandler):
             or self.path not in (path,path+'/live',path+'/room',path+'/signal') or self.headers.get('Sec-Fetch-Site')=='cross-site' and self.path!=path):
             return self.send_error(404)
         if self.path in pages:
-            body=pages[self.path]
+            body=mirror(pages[self.path])
             mime='text/html; charset=utf-8'
         else:
             try:
@@ -124,7 +124,7 @@ if __name__=='__main__':
     if not re.fullmatch(r'[a-zA-Z0-9_-]{16,64}',token):
         raise ValueError('Invalid phone token')
     path='/'+token
-    pages={path:mirror('dashboard'),path+'/room':mirror('room')}
+    pages={path:'dashboard',path+'/room':'room'}
     host=f'{addr.ip}:8765'
     with ThreadingHTTPServer((str(addr.ip),8765),Display) as server:
         print('http://'+host+path,flush=True)

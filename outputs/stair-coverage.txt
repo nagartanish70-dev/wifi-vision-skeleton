@@ -1,0 +1,71 @@
+Stair radar • Saved recording audit • 20 December 2026
+
+80 files, including 57 debug snapshots. 42 files overlap earlier time intervals.
+The union spans about 3 h 27 min, including quiet periods and any sampling gaps.
+There are 15 guided walks and 4 turn-marked walks. No per-step labels exist.
+
+First radar activity after the cue, in seconds
+Each row uses a model refitted without that guided walk. The detector rules
+were developed with these recordings, so this is a retrospective comparison.
+The first warning may be brief. Four walks had some radar activity before the cue.
+Times include any reaction delay after the prompt.
+
+Walk                         Before    After
+guided-descent-17975982       9.83     8.78
+guided-descent-17976009      10.09     9.13
+guided-descent-17976010       8.36     7.97
+guided-descent-17976014      14.00    10.16
+guided-stair-1797595093       8.55     8.55
+guided-stair-1797595249       8.52     7.46
+guided-stair-1797595364       9.74     7.82
+guided-stair-1797595737       8.09     7.41
+guided-stair-1797595865       6.87     6.68
+guided-stair-1797596218       8.68     7.72
+guided-stair-1797596684       9.31     8.73
+guided-stair-1797597365       6.14     6.04
+guided-stair-1797597892       6.51     6.51
+guided-stair-1797598258       7.09     6.32
+guided-stair-1797601455       8.11     7.34
+
+Median                        8.52     7.72
+
+Updated model, normal monitoring mode
+Each character represents a full second from the cue. + means orange or green
+on at least half the ready samples, . means less, ? means no ready samples.
+The number before each trace counts confirmations. A turn matches if any
+activity falls within one second either side of its marker. Green stays lit
+for six seconds, so a match does not prove independent detection at a point.
+Earlier raw readings were used for warmup only where timestamps, counters
+and readings matched. The incomplete door spot check is inconclusive.
+
+guided-descent-17975982 1 down .........+++++++++++++ []
+guided-descent-17976009 1 down .........+++++++++++++++ []
+guided-descent-17976010 1 up ........+++++++++++++++ []
+guided-descent-17976014 1 down ..........+...++++++++ []
+guided-stair-1797595093 1  ????....++++++++++++ []
+guided-stair-1797595249 1  .......++++++++++++++... []
+guided-stair-1797595364 1  ........+.++++++++++++.... []
+guided-stair-1797595737 1  .......+++++++++++++....... []
+guided-stair-1797595865 1  .......++++++++++++++...... []
+guided-stair-1797596218 1  ........++++++++++++++++... []
+guided-stair-1797596684 1  .........++++++++++++++++++.. []
+guided-stair-1797597365 1  ......++++++++++++++++++. []
+guided-stair-1797597892 1  ......++++++++++++++ []
+guided-stair-1797598258 1 up ......++++++++++++++. []
+guided-stair-1797601455 1 up .......+++++++++++++++ []
+pc-control-179759658035 0  .......................................................................................... []
+spot-check-179760480505 0 None ............ []
+spot-check-179760497374 0 None ............ []
+spot-check-179775774058 0 None ???????????. []
+turn-walk-1797607330758 1 down ......+++......++++++++.++++++ [(7.5, True), (15.3, True), (20.5, True)]
+turn-walk-1797607507437 1 down .....++....+++++++++++++ [(5.3, True), (11.7, True), (15.8, True)]
+turn-walk-1797755055333 1 down ............+++++++++++++ [(5.2, False), (11.8, True), (16.1, True)]
+turn-walk-1797755102697 1 up ....+++++++++++++++.... [(10.2, True), (13.7, True), (19.2, True)]
+
+19 of 19 labelled walks counted once. 11 of 12 turn times matched.
+Radar lit for 273 of 457 evaluable whole seconds by the rule above.
+This is display coverage, not the percentage of physical steps detected.
+Two short control intervals and the 90-second PC check stayed quiet.
+Across debug snapshots the warning changed in 229 distinct clock seconds.
+Unknown activity in those snapshots prevents measuring the false alarm rate.
+Green counting rules unchanged.

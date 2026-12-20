@@ -9,7 +9,7 @@ def slow_build():
     for i in range(240):
         # 12 quiet seconds, then 30%, 27.5%, 47.5% changes in successive bins.
         if 120<=i<132 or 160<=i<171 or 221<=i<240:
-            level=-121-level
+            level=-124-level
         yield (i+1)/10,level,i
 
 

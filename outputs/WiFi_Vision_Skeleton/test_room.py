@@ -9,6 +9,18 @@ def reading(level, link='router'):
 
 
 class RoomTests(unittest.TestCase):
+    def test_stair_link_tracking_skips_room_detection(self):
+        room=RoomMonitor()
+        for i in range(180):
+            room.track_link(reading(-60+8*(i%2)),i/2)
+        self.assertEqual(room.link,'router')
+        self.assertEqual(room.last,89.5)
+        self.assertFalse(room.samples)
+        self.assertIsNone(room.last_alert)
+        self.assertEqual(room.count,0)
+        room.track_link(reading(-60,'other'),90)
+        self.assertEqual(room.link,'other')
+
     def trial(self, active_phases, step=.5):
         monitor = RoomMonitor()
         start = 24

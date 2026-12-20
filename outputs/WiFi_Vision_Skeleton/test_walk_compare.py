@@ -82,7 +82,7 @@ class CompareTest(unittest.TestCase):
         trace=StairTrace()
         for i in range(361):
             t=i/10
-            v=[-62,-62,-63+(i%2 if 200<=i<280 else 0)]
+            v=[-62,-62,-63+(4*(i%2) if 200<=i<280 else 0)]
             m.observe(t,v,i)
             w.compare.observe(t,v,i,m,w.cue)
             trace.record(t,v,(i,i),m)
@@ -134,3 +134,77 @@ class GradualHistoryTest(unittest.TestCase):
         c.observe(35.2,[-60,-61,-62],351,m,None)
         c.observe(39,[-60,-61,-62],352,m,None)
         self.assertEqual(c.free_seconds,before)
+
+
+class TimelineTests(unittest.TestCase):
+    def test_fresh_seconds_gaps_and_expiration(self):
+        from walk_compare import SignalTimeline
+        from passage import Passage
+        p=Passage()
+        p.fresh=1.1
+        p.ready=True
+        p.short.rate=38
+        timeline=SignalTimeline()
+        timeline.observe(1.1,p,'driver')
+        p.fresh=1.2
+        p.short.rate=20
+        p.matched=True
+        timeline.observe(1.2,p,None)
+        p.matched=False
+        timeline.observe(2.1,p,None)
+        p.fresh=3.2
+        p.ready=False
+        timeline.observe(3.2,p,None)
+        p.ready=True
+        p.fresh=4.4
+        timeline.observe(4.4,p,None)
+        self.assertEqual(timeline.state(4.5),[(3,38,2),(0,20,0)])
+        self.assertEqual(timeline.state(121.1),[(117,20,0)])
+        self.assertEqual(timeline.state(125),[])
+
+    def test_one_tick_per_live_burst(self):
+        from walk_compare import SignalTimeline
+        from passage import Passage
+        from test_passage import sample
+        timeline=SignalTimeline()
+        p=Passage()
+        for i in range(350):
+            t,_,_,beacon,_,counter=sample(i)
+            p.observe(t,beacon,counter)
+            timeline.observe(t,p,None)
+        stages=[stage for _,_,stage in timeline.state(35)]
+        self.assertIn(1,stages)
+        self.assertEqual(stages.count(2),1)
+
+    def test_cooldown_warning_tracks_fresh_activity_without_another_burst(self):
+        from walk_compare import SignalTimeline
+        from passage import Passage
+        p=Passage()
+        p.last_hit=p.resume_hit=10
+        p.count=1
+        p.ready=p.supported=p.highlight=True
+        p.rate=29
+        p.short.rate=43
+        line=SignalTimeline()
+        def sample(t,detected):
+            p.fresh=t
+            p.short.detected=detected
+            if detected:
+                p.short.last=t
+                p.short.until=t+4
+            line.observe(t,p,None)
+            return line.elevated
+        self.assertFalse(sample(15.9,True))
+        self.assertFalse(sample(16.2,False))
+        self.assertFalse(sample(16.3,True))
+        self.assertFalse(sample(16.4,True))
+        self.assertFalse(sample(16.5,True))
+        self.assertTrue(sample(16.7,True))
+        self.assertTrue(sample(17.1,False))
+        self.assertFalse(sample(18.3,False))
+        self.assertEqual([level for _,_,level in line.state(18.3)],[0,1,1,0])
+        self.assertEqual(p.count,1)
+        p.reset()
+        line.observe(19,p,None)
+        self.assertFalse(line.warning)
+        self.assertIsNone(line.hold_until)

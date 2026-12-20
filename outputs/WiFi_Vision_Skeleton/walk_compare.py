@@ -5,6 +5,7 @@ from datetime import datetime
 from walk_labels import load_record, direction as actual_direction
 from route_match import StairPattern
 from direction_trial import METHOD, TIMING_METHOD, MAP_METHOD, LEGACY_METHOD, recorded_trial
+from route_cue import RouteCue
 from passage import Passage, recorded_hits, recorded_rise
 
 
@@ -36,12 +37,69 @@ def reason_for(data):
     return 'No qualifying dip'
 
 
+class SignalTimeline:
+    """One summary per second in RAM. No raw samples or persistent labels."""
+    def __init__(self):
+        self.bins=deque(maxlen=120)
+        self.followup=deque(maxlen=16)
+        self.hold_until=None
+        self.warning=False
+        self.elevated=False
+
+    def observe(self,t,p,route_warning):
+        if not p.ready or p.fresh is None or t-p.fresh>=.65:
+            self.followup.clear()
+            self.hold_until=None
+            self.warning=self.elevated=False
+            return
+        if p.fresh!=t or p.short.rate is None:
+            return
+        # Use precise sample times. A short event held from a green highlight
+        # cannot turn the radar orange once the six seconds expire.
+        resumed=p.resumed_at is not None and 0<=t-p.resumed_at<6
+        green=p.highlight and p.last_hit is not None and t-p.last_hit<6 and not resumed
+        renewed=(p.resume_hit is not None and p.short.last is not None
+                 and p.short.last-p.resume_hit>=6 and p.cooling(t))
+        quick=p.short.until is not None and t<=p.short.until
+        # During cooldown require repeated fresh detections within a second.
+        # Briefly bridge fluctuations to avoid repeated audio on the same peak.
+        if not renewed or green:
+            self.followup.clear()
+            self.hold_until=None
+        elif p.supported and p.rate>=25 and p.short.detected:
+            while self.followup and t-self.followup[0]>=1:
+                self.followup.popleft()
+            self.followup.append(t)
+            if len(self.followup)>=4 and t-self.followup[0]>=.3:
+                self.hold_until=t+1.5
+        self.elevated=bool(not green and p.supported and quick and (
+            (p.rate>=35 and (self.warning or renewed))
+            or (self.hold_until is not None and t<=self.hold_until)))
+        self.warning=bool(not green and (p.rising or p.early_until is not None
+                          or p.gradual_at is not None or resumed or route_warning or self.elevated))
+        level=2 if p.matched else 1 if self.warning else 0
+        second=int(t)
+        rate=p.short.rate
+        if self.bins and self.bins[-1][0]==second:
+            _,previous,stage=self.bins.pop()
+            rate=max(previous,rate)
+            level=max(stage,level)
+        self.bins.append((second,rate,level))
+
+    def state(self,t):
+        # Age zero is the current partial second. Missing seconds are gaps.
+        return [(int(t)-at,rate,stage) for at,rate,stage in self.bins
+                if 0<=int(t)-at<120]
+
+
 class Compare:
     method="adaptive-recovery-v2"
     def __init__(self,folder,walks):
         self.walks=walks
         self.shadow=self.model()
         self.passage=Passage()
+        self.route_cue=RouteCue(self.shadow.link)
+        self.timeline=SignalTimeline()
         self.recent=deque(maxlen=12)
         self.total=0
         self.pc_total=0
@@ -110,12 +168,13 @@ class Compare:
             if not item['guided']:self.free_count+=1
 
     def note_passage(self,record,loading=False):
-        if record.get('link')!=self.shadow.link or record.get('method')!=Passage.method:
+        if record.get('link')!=self.shadow.link or record.get('method') not in Passage.logged_methods:
             return
         stamp=datetime.fromtimestamp(record['observed_unix']).strftime('%d %b · %H:%M:%S')
         item=dict(stamp=stamp,peak=round(100*record['peak_rate']),
                   duration=round(record['duration'],1),guided=bool(record['during_test']),
                   early_lead=record.get('early_lead'),rise_lead=record.get('rise_lead'))
+        if record.get('followup') is True:item['followup']=True
         if loading:self.passages.append(item)
         else:self.passages.appendleft(item)
 
@@ -141,6 +200,7 @@ class Compare:
         self.free_sample=None
         self.shadow.reset()
         self.passage.reset()
+        self.route_cue.reset()
         self.test_rising=self.test_early=False
 
     def begin(self):
@@ -176,7 +236,8 @@ class Compare:
         else:
             hits,types=self.replay(data)
         r=data['result']
-        burst_live=data.get('passage_method')==Passage.method and 'passage_hits' in data
+        # Preserve timings actually recorded by earlier detector versions.
+        burst_live=data.get('passage_method') in Passage.logged_methods and 'passage_hits' in data
         bursts=data['passage_hits'] if burst_live else recorded_hits(data)
         rise_live=burst_live and 'passage_rise' in data
         rise=data['passage_rise'] if rise_live else recorded_rise(data)
@@ -218,6 +279,10 @@ class Compare:
     def observe(self,t,values,counter,main,cue):
         self.shadow.observe(t,values,counter)
         self.passage.observe(t,values[2],counter)
+        p=self.passage
+        self.route_cue.observe(t,values,counter,p.matched,
+                               p.rising or p.gradual_at is not None or p.early_until is not None,p)
+        self.timeline.observe(t,p,self.route_cue.state(t))
         # Time only fresh samples outside tests. A pause or restart never adds exposure.
         if cue is not None or not self.passage.ready:
             self.free_sample=None
@@ -258,7 +323,12 @@ class Compare:
                     rise=self.rise,gradual=self.gradual,test_rising=self.test_rising,
                     first_short=self.first_short,gradual_log=list(self.gradual_log),
                     last_resumed=self.last_resumed,free_seconds=int(self.free_seconds),free_count=self.free_count,
-                    passage=self.passage.state(t),passage_hits=list(self.passage_hits),
+                    timeline=self.timeline.state(t),
+                    walk_model_loaded=self.route_cue.learned.weights is not None,
+                    walk_model_support=self.route_cue.learned.active(t) and self.route_cue.state(t) is not None,
+                    elevated=bool(self.timeline.elevated and self.passage.ready
+                                  and self.passage.fresh is not None and 0<=t-self.passage.fresh<.65),
+                    route_cue=self.route_cue.state(t),passage=self.passage.state(t),passage_hits=list(self.passage_hits),
                     method=self.method,adaptive_types=list(self.hit_types),
                     relative_hits=list(self.extra_hits),relative_count=m.count,age=age,
                     active=bool(age is not None and age<6 and m.rows and

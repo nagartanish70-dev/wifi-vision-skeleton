@@ -1,0 +1,88 @@
+stair-debug-1797597394 2297
+18:02:43 off null 0
+18:04:46 orange 23 0
+18:04:54 green 21 1
+18:05:00 off 0 1
+18:05:04 orange 14 1
+18:05:14 green 48 2
+18:05:20 off 18 2
+18:05:46 orange 23 2
+18:05:58 green 39 3
+18:06:04 off 14 3
+Counted bursts 3 53% samples orange 7 missed 0
+stair-debug-1797602087 2952
+19:19:47 off null 0
+19:20:49 orange 17 0
+19:20:59 green 42 1
+19:21:05 off 13 1
+19:21:24 orange 39 1
+19:21:30 off 29 1
+19:21:41 orange 24 1
+19:21:43 off 25 1
+19:21:51 orange 25 1
+19:22:22 off 31 1
+19:22:51 orange 25 1
+19:23:00 green 43 2
+19:23:06 off 8 2
+19:23:15 orange 20 2
+19:23:23 green 39 3
+19:23:29 off 24 3
+Counted bursts 3 53% samples orange 20 missed 0
+stair-debug-1797752553 581
+13:11:17 off 14 1
+Counted bursts 0 53% samples orange 0 missed 0
+stair-debug-1797760190 2930
+15:14:50 off null 0
+15:15:56 orange 15 0
+15:16:05 green 44 1
+15:16:11 off 13 1
+15:16:38 orange 16 1
+15:16:48 green 39 2
+15:16:54 off 8 2
+15:18:25 orange 27 2
+15:18:31 green 38 3
+15:18:37 off 28 3
+15:18:38 orange 27 3
+15:18:42 green 36 4
+15:18:48 off 13 4
+Counted bursts 4 53% samples orange 0 missed 0
+stair-debug-1797761060 1657
+15:31:34 off null 0
+15:33:05 orange 17 0
+15:33:06 off 21 0
+15:33:08 orange 29 0
+15:33:16 green 43 1
+15:33:22 off 13 1
+15:33:27 orange 39 1
+15:33:38 green 35 2
+15:33:44 off 4 2
+Counted bursts 2 53% samples orange 0 missed 0
+stair-debug-1797761386 1171
+15:37:49 off null 0
+15:38:42 orange 27 0
+15:38:50 green 40 1
+15:38:56 off 15 1
+15:39:01 orange 39 1
+15:39:05 green 38 2
+15:39:11 off 22 2
+Counted bursts 2 53% samples orange 0 missed 0
+stair-debug-17977571069 2896
+14:23:27 off null 0
+14:27:20 orange 15 0
+14:27:28 green 40 1
+14:27:34 off 4 1
+14:28:01 orange 24 1
+14:28:09 green 38 2
+14:28:15 off 13 2
+Counted bursts 2 53% samples orange 0 missed 0
+turn-walk-179775505 400
+13:53:35 off null 0
+13:54:02 orange 14 0
+13:54:14 green 32 1
+Counted bursts 1 53% samples orange 0 missed 0
+turn-walk-179775510 384
+13:54:24 off null 0
+13:54:44 orange 19 0
+13:54:52 green 41 1
+13:54:58 off 22 1
+Counted bursts 1 53% samples orange 0 missed 0

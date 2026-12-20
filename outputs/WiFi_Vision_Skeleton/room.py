@@ -292,7 +292,8 @@ class RoomMonitor:
             self.test.result = 'stopped'
             self.resume_after = self.last + (MEAN_WINDOW if self.drop else WINDOW + 1)
 
-    def feed(self, sample, now):
+    def track_link(self, sample, now):
+        """Track adapter freshness without running a second movement detector."""
         if self.link is not None and (self.link != sample.key or (self.last is not None and now - self.last >= 2)):
             self.reset()
         if self.last is None:
@@ -300,6 +301,9 @@ class RoomMonitor:
             self.started = now
             self.auto_channel = 1 if sample.average_signal is not None else 0
         self.last = now
+
+    def feed(self, sample, now):
+        self.track_link(sample, now)
         instant = sample.instant_signal if sample.instant_signal is not None else sample.signal
         self.raw.append((now, instant))
         while now - self.raw[0][0] >= MEAN_WINDOW - .04:

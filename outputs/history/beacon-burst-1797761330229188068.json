@@ -1,0 +1,1 @@
+{"link": "0f4fdb5563a2a01a6968567ed5092823c9c5f2101c17504fca3360bbe32502af", "method": "beacon-burst-v9", "verified": false, "observed_unix": 1797761330.229147, "duration": 12.036539497999911, "early_lead": 6.6, "rise_lead": 4.0, "peak_rate": 0.40705128205128205, "settled_rate": 0.23076923076923078, "followup": false, "during_test": false}

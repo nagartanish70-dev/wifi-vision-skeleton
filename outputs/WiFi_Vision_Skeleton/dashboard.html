@@ -42,7 +42,8 @@
 @keyframes skyBurst{0%{opacity:0;transform:scale(.25)}18%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(85deg) scale(.4)}}
 @media(prefers-reduced-motion:reduce){.skyFX i{animation:none;opacity:.42}.skyFX .flare{display:none}}
 #stageEcho{display:none;transform-origin:180px 165px;stroke:#ffd082;fill:none;stroke-width:2}
-#stage[data-signal=hit] #stageEcho{stroke:#79ccff}
+.dot.warning{background:#ffb35b;box-shadow:0 0 12px #ffb35b88}
+#stage[data-signal=hit] #stageEcho{stroke:#70f0b2}
 #stage:is([data-signal=rise],[data-signal=hit]) #stageEcho{display:block;animation:stageEcho 1.8s ease-out infinite}
 @keyframes stageEcho{from{transform:scale(.3);opacity:1}to{transform:scale(1.35);opacity:0}}
 @media(prefers-reduced-motion:reduce){#stage #stageEcho{animation:none!important}}
@@ -347,7 +348,11 @@ $('roomLink').hidden=s.mode!=='rssi';updateDisturbances(s);rangeControls(s);upda
  const chairPose=showChair(room);
  const linked=s.mode==='rssi' && room?.trained;
  const preview=previewSignal(s,room);
+ const liveRadar=linked&&room.stairs&&room.ready&&!room.error&&room.link_match&&s.age!=null&&s.age<1.2&&typeof stairUI!=='undefined';
+ const radar=liveRadar&&stairUI.burstActive;
+ const warning=liveRadar&&stairUI.warningActive;
  $('roomSummary').hidden=!linked;
+ $('rfBlock').hidden=!!room?.stair_pattern;
  const logParent=linked?$('logSlot'):$('roomSummary').parentElement;
  if($('rfBlock').parentElement!==logParent){
   if(linked) logParent.append($('rfBlock'));
@@ -385,26 +390,26 @@ $('roomLink').hidden=s.mode!=='rssi';updateDisturbances(s);rangeControls(s);upda
   $('stageNote').textContent=visible?'ALERT ANIMATION · NO BODY TRACKING':preview?'CHECKING WI-FI · NOT COUNTED':'WAITING FOR A ROOM ALERT';
   if(room.stairs){
    const b=room.walk?.compare?.passage;
-   const radar=fresh&&room.link_match&&typeof stairUI!=='undefined'&&stairUI.activity;
-   pose=radar?(radar.early?'motion':'stairs'):'none';
+   pose=radar?'stairs':warning?'preview':'none';
+   $('skeleton').classList.toggle('preview',!!warning);
    $('roomTotal').textContent=b?.count??0;
    $('alertName').textContent='Wi-Fi bursts';
-   $('dot').className='dot'+(radar?' active':'');
+   $('dot').className='dot'+(radar?' active':warning?' warning':'');
    $('visualTitle').textContent='STAIR ACTIVITY · BOTH WAYS';
    $('avatarLabel').textContent='Passage monitor';
-   $('previewKey').textContent='Since monitor start · Possible passages';
-   $('stageNote').textContent=radar?'ILLUSTRATIVE ACTIVITY · NO POSITION TRACKING':'WATCHING FOR ACTIVITY';
+   $('previewKey').textContent='Orange = early warning · Green = counted burst';
+   $('stageNote').textContent=warning?'EARLY WARNING · NOT COUNTED':radar?'ILLUSTRATIVE ACTIVITY · NO POSITION TRACKING':'WATCHING FOR ACTIVITY';
    $('status').textContent=!room.link_match?'Waiting for Airtel':!fresh?'Waiting for Wi-Fi':
-    radar?(radar.hit?'Possible passage detected':radar.quick?'Possible movement':radar.early?'Checking for movement':'Sustained activity'):
+    radar?'Stair burst logged':warning?'Possible movement':
     !b?.ready?'Gathering fresh readings':b.quiet?'Signal settled':'Watching the stairs';
-   $('sub').textContent=radar?'Signal changes alone cannot confirm a person.':
+   $('sub').textContent=warning?'Wi-Fi changed. No new burst counted.':radar?'Signal changes alone cannot confirm a person.':
     b?.age==null?'No bursts this session':'Last burst '+b.age+' s ago';
   }
-  $('changeMetric').textContent='Separate RF log · 3.5 s';
-  $('thresholdNote').textContent='Separate RF log';
+  $('changeMetric').textContent=room.stair_pattern?'Raw Wi-Fi · 3.5 s':'Separate RF log · 3.5 s';
+  $('thresholdNote').textContent=room.stair_pattern?'Raw Wi-Fi':'Separate RF log';
  }else lastHigh=-Infinity;
- const stairSignal=room?.stairs&&room.link_match&&s.age!=null&&s.age<1.2&&typeof stairUI!=='undefined'&&stairUI.activity;
- $('stage').dataset.signal=stairSignal?(stairSignal.hit?'hit':'rise'):'idle';
+ const stairSignal=radar||warning;
+ $('stage').dataset.signal=radar?'hit':warning?'rise':'idle';
  if(!stairSignal&&chairPose && s.age!==null && s.age<1.2){
   const activity=pose;
   $('skeleton').classList.remove('preview');

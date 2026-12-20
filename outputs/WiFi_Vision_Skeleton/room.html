@@ -20,6 +20,8 @@ a:hover{color:var(--accent)}
 section{border:1px solid var(--edge);background:var(--panel);padding:clamp(17px,3vw,30px);border-radius:18px}
 #hero{background:linear-gradient(110deg,#10252a,#0d1f25);border-color:#274e51}
 #hero.walk{background:#10372f;border-color:var(--accent)}
+#hero.warning{background:#352719;border-color:#ffb35b}
+#hero.warning #status{color:#ffb35b}
 #hero.hold{background:#262519;border-color:#796038}
 .tag{color:var(--accent);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
 #link{color:var(--muted);font-size:13px}
@@ -90,7 +92,7 @@ button[hidden]{display:none!important}
   <small>Mean signal in dBm over the last eight seconds of each prompt. A positive drop in dB means a weaker signal during the walk.</small>
  </details>
  <div class="controls"><button id="action" disabled>Test this room</button>
- <label><input id="sound" type="checkbox">Sound cues</label>
+ <label id="roomSoundLabel"><input id="sound" type="checkbox">Sound cues</label>
  <small id="duration">4 rounds · 80 seconds</small></div>
  <p id="fail" role="alert"></p>
 </section>
@@ -108,7 +110,7 @@ button[hidden]{display:none!important}
   <ol id="events"></ol>
  </section>
 </div>
-<footer>Use with consent. Wi-Fi changes can come from movement or interference. The room test checks one crossing point at a time. The detailed dashboard keeps its own RF counter.</footer>
+<footer>Use with consent. Wi-Fi changes can come from movement or interference. The room test checks one crossing point at a time. Stair mode pauses separate room alerts.</footer>
 </main>
 <script>
 'use strict';
@@ -251,7 +253,8 @@ function render(s){
  const t=s.test, running=Boolean(t?.running), walking=t?.stage==='walk';
  const phase=running ? t.stage+t.round : 'idle';
  if (lastPhase && phase!==lastPhase && running && t.stage!=='prepare') beep(walking);
- if (!running && s.trained && lastCount!=null && s.count>lastCount) beep(true);
+ byId('roomSoundLabel').hidden=!!s.stair_pattern;
+ if (!s.stair_pattern && !running && s.trained && lastCount!=null && s.count>lastCount) beep(true);
  lastPhase=phase;
  lastCount=s.count;
  const ready=s.ready && !s.error;
@@ -276,18 +279,20 @@ function render(s){
   hint=t.stage==='prepare'?'Go to your crossing point. Keep this tab visible.':walking?'Walk back and forth across the same spot until the countdown ends.':'Hold your position until the walk prompt.';
  }
  const passage=s.stairs?s.walk?.compare?.passage:null;
- const radar=s.stairs&&ready&&s.link_match&&typeof stairUI!=='undefined'&&stairUI.activity;
+ const liveRadar=s.stairs&&ready&&s.link_match&&typeof stairUI!=='undefined';
+ const radar=liveRadar&&stairUI.burstActive;
+ const warning=liveRadar&&stairUI.warningActive;
  if(s.stairs){
   tag='Stair activity · Both ways';
   title=!s.link_match?'Waiting for Airtel':!ready?'Waiting for Wi-Fi':
-   radar?(radar.hit?'Possible passage detected':radar.quick?'Possible movement':radar.early?'Checking for movement':'Sustained activity'):
+   radar?'Stair burst logged':warning?'Possible movement':
    !passage?.ready?'Gathering fresh readings':passage.quiet?'Signal settled':'Watching the stairs';
-  hint=radar?'A burst can also come from other Wi-Fi activity.':'Watching for sustained beacon changes followed by a slowdown.';
+  hint=warning?'Early warning · No new burst counted.':radar?'A burst can also come from other Wi-Fi activity.':'Watching for sustained beacon changes followed by a slowdown.';
  }
  byId('action').hidden=!!s.stairs;
  byId('duration').hidden=!!s.stairs || running;
  if(s.error){ title='Signal lost'; hint=s.error; }
- byId('hero').className=running?'running '+(walking?'walk':'hold'):(s.stairs?radar:s.active)?'walk':'';
+ byId('hero').className=running?'running '+(walking?'walk':'hold'):warning?'warning':(s.stairs?radar:s.active)?'walk':'';
  byId('tag').textContent=tag;
  byId('link').textContent=ready?'Live Wi-Fi':s.error?'Disconnected':'Waiting for samples';
  if(byId('status').textContent!==title) byId('status').textContent=title;
@@ -338,7 +343,9 @@ function render(s){
    byId('limit').textContent='Last 60 seconds';
    byId('eventsTitle').textContent='Wi-Fi bursts this session';
    byId('rule').hidden=false;
-   byId('rule').textContent='Each burst counts once. Checking for movement does not change the count.';
+   byId('rule').textContent=passage.room_ceiling!=null?
+     'Orange can also indicate a sustained change in adapter readings. Green requires a separate beacon burst. Each burst counts once.':
+     'Each burst counts once. Checking for movement does not change the count.';
    byId('count').textContent=passage.count;
    byId('last').textContent=passage.age==null?'No bursts yet':'Last burst '+ageText(passage.age);
    byId('events').replaceChildren(...passage.events.map(([age,peak])=>{

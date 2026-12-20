@@ -35,6 +35,10 @@ class TurnWalkTests(TestCase):
         w.finish(137,self.trace,self.m,w.id)
         r=w.state(138)['turn_report']
         self.assertEqual(r['marks'],[0,3,7,9,20])
+        self.assertEqual(r['points'],[1,2,3,4,5,6])
+        self.assertEqual(r['point_times'],[0,3,7,9,14.5,20])
+        self.assertEqual(r['estimated_points'],[5])
+        self.assertEqual([leg['seconds'] for leg in r['sections']],[3,4,2,5.5,5.5])
         self.assertTrue(r['arrived'])
         self.assertEqual((r['rise'],r['burst']),(12.1,16.8))
         self.assertEqual(r['baseline']['rate'],0)
@@ -67,6 +71,33 @@ class TurnWalkTests(TestCase):
         self.assertEqual(r['legs'][1:3],[None,None])
         self.assertEqual(r['legs'][3]['seconds'],12)
 
+    def test_no_midpoint_without_both_ends(self):
+        w=self.w
+        for n,t in [(2,118),(3,122),(4,124)]:
+            w.mark_turn(t,w.id,n)
+        w.finish(130,self.trace,self.m,w.id)
+        self.assertEqual(w.turn_report['point_times'],[0,3,7,9,None,None])
+        self.assertEqual(w.turn_report['estimated_points'],[])
+        w.start(131,0,w.id,'turns-up')
+        w.mark_turn(147,w.id,4,True)
+        w.mark_turn(148,w.id,3)
+        w.finish(150,self.trace,self.m,w.id,arrival='door')
+        self.assertEqual(w.turn_report['point_times'],[0,None,None,2,None,4])
+        self.assertEqual(w.turn_report['sections'][:2],[None,None])
+        self.assertEqual(w.turn_report['estimated_points'],[])
+
+    def test_stair_halves_use_independent_readings(self):
+        w=self.w
+        w.finish(102,self.trace,self.m,w.id)
+        w.start(103,0,w.id,'turns-up')
+        self.trace.breaks.append((126,'gap'))
+        w.mark_turn(128,w.id,4)
+        w.finish(130,self.trace,self.m,w.id)
+        lower,upper=w.turn_report['sections'][:2]
+        self.assertGreater(lower['rate'],80)
+        self.assertIsNone(upper['rate'])
+        self.assertIsNone(w.turn_report['legs'][0]['rate'])
+
     def test_early_end_and_gaps(self):
         w=self.w
         self.trace.breaks.append((117,'gap'))
@@ -82,3 +113,59 @@ class TurnWalkTests(TestCase):
         w.start(130,0,w.id,'turns')
         w.finish(330,self.trace,self.m,w.id)
         self.assertFalse(w.turn_report['arrived'])
+
+    def test_router_to_door_turns(self):
+        w=self.w
+        w.finish(102,self.trace,self.m,w.id)
+        w.start(103,0,w.id,'turns-up')
+        self.assertEqual(w.state(119)['direction'],'up')
+        with self.assertRaises(ValueError):w.mark_turn(119,w.id,2)
+        for turn,t in [(4,128),(3,132),(2,137)]:
+            w.mark_turn(t,w.id,turn)
+        with self.assertRaises(ValueError):w.mark_turn(139,w.id,1)
+        with self.assertRaises(ValueError):w.finish(144,self.trace,self.m,w.id,arrival='router')
+        w.finish(144,self.trace,self.m,w.id,arrival='door')
+        r=w.turn_report
+        self.assertTrue(r['arrived'])
+        self.assertEqual(r['direction'],'up')
+        self.assertEqual(r['marks'],[0,10,14,19,26])
+        self.assertEqual(r['points'],[6,5,4,3,2,1])
+        self.assertEqual(r['point_times'],[0,5,10,14,19,26])
+        self.assertEqual([leg['seconds'] for leg in r['sections']],[5,5,4,5,7])
+        self.assertEqual(r['sections'][1]['rate'],0)
+        self.assertGreater(r['sections'][0]['rate'],80)
+        self.assertEqual([leg['seconds'] for leg in r['legs']],[10,4,5,7])
+        self.assertEqual(WalkSession(self.path,self.refs).turn_report,r)
+
+    def test_compare_completed_directions_and_restore(self):
+        w=self.w
+        for n,t in [(2,118),(3,122),(4,124)]:
+            w.mark_turn(t,w.id,n)
+        w.compare.passage_hits=[16.8]
+        w.finish(135,self.trace,self.m,w.id,arrival='router')
+        first=w.state(136)['turn_comparison']
+        self.assertEqual(set(first),{'down'})
+        self.assertEqual(first['down']['live'],16.8)
+        self.assertEqual(first['down']['replay'],12.0)
+        self.assertEqual(first['down']['rates'][1],100)
+        w.start(136,0,w.id,'turns-up')
+        w.mark_turn(154,w.id,4)
+        w.mark_turn(158,w.id,3)
+        w.mark_turn(160,w.id,2,True)
+        trace=StairTrace()
+        for i in range(310):
+            trace.record(136+i/10,[-62,-61,-64+4*int(151<=i<165 and i%2)],(i,i),self.m)
+        w.finish(165,trace,self.m,w.id,arrival='door')
+        pair=w.state(166)['turn_comparison']
+        self.assertEqual(set(pair),{'down','up'})
+        self.assertEqual(pair['up']['rates'][:2],[None,None])
+        self.assertEqual(pair['up']['rates'][-1],100)
+        self.assertEqual(pair['down'],first['down'])
+        w.start(167,0,w.id,'turns')
+        w.finish(168,trace,self.m,w.id)
+        self.assertEqual(w.state(169)['turn_comparison'],pair)
+        restored=WalkSession(self.path,self.refs)
+        self.assertFalse(restored.turn_report['arrived'])
+        self.assertEqual(restored.state(169)['turn_comparison'],pair)
+        other=WalkSession(self.path,[dict(r,link='different') for r in self.refs])
+        self.assertNotIn('turn_comparison',other.state(169))

@@ -4,7 +4,7 @@ import math
 import secrets
 import time
 from recordings import save_new
-from turn_walk import last_report, report
+from turn_walk import comparison_row, latest_reports, report
 from short_motion import METHOD as SHORT_METHOD, Coverage, SPOTS, STILL, MOVE, FINISH, score_spot
 
 class WalkSession:
@@ -13,11 +13,12 @@ class WalkSession:
         self.compare=None
         self.coverage=self.spot=None
         self.turn_times=self.turn_report=None
+        self.turn_comparison={}
         if walks:
             from walk_compare import Compare
             self.compare=Compare(self.folder,walks)
             self.coverage=Coverage(self.folder,self.compare.shadow.link)
-            self.turn_report=last_report(self.folder,self.compare.shadow.link)
+            self.turn_report,self.turn_comparison=latest_reports(self.folder,self.compare.shadow.link)
         self.id=secrets.token_hex(12)
         self.running=False
         self.saved=0
@@ -28,12 +29,13 @@ class WalkSession:
         if self.running or expected!=self.id:
             raise ValueError('Test changed. Check the current timer.')
         spot=kind[5:] if isinstance(kind,str) and kind.startswith('spot-') else None
-        if kind=='turns' and not self.compare:
+        turns=kind in ('turns','turns-up')
+        if turns and not self.compare:
             raise ValueError('Turn walk needs the stair monitor.')
-        if ((kind not in ('walk','down','pc','turns') and (spot not in SPOTS or self.coverage is None))
+        if ((not turns and kind not in ('walk','down','pc') and (spot not in SPOTS or self.coverage is None))
                 or (kind!='walk' and delay!=0)):
             raise ValueError('Invalid test type or delay.')
-        self.turn_times=[] if kind=='turns' else None
+        self.turn_times=[] if turns else None
         self.spot=spot
         self.pc=kind=='pc'
         self.direction=None if self.pc or self.spot else 'down' if kind in ('down','turns') else 'up'
@@ -56,7 +58,9 @@ class WalkSession:
         if (not self.running or expected!=self.id or self.pending is not None or
                 self.turn_times is None or not self.cue<=t<self.deadline):
             raise ValueError('No active turn walk. Check the timer.')
-        if type(turn)!=int or type(skip)!=bool or turn>4 or turn!=2+len(self.turn_times):
+        count=len(self.turn_times)
+        next_turn=4-count if self.direction=='up' else 2+count
+        if type(turn)!=int or type(skip)!=bool or count>=3 or turn!=next_turn:
             raise ValueError('Turn already marked or out of order.')
         elapsed=round(t-self.cue,3)
         previous=next((x for x in reversed(self.turn_times) if x is not None),0)
@@ -68,6 +72,7 @@ class WalkSession:
         info=dict(id=self.id,running=self.running,saved=self.saved,last=self.last,error=self.error)
         if self.running:info['direction']=self.direction
         if self.turn_report:info['turn_report']=self.turn_report
+        if self.turn_comparison:info['turn_comparison']=dict(self.turn_comparison)
         if self.running and self.turn_times is not None:
             info['turn_times']=list(self.turn_times)
         if self.coverage:info['coverage']=self.coverage.state()
@@ -97,11 +102,18 @@ class WalkSession:
         if not self.running or expected!=self.id:
             raise ValueError('This test is no longer active.')
         if self.pending is None:
-            if arrival is not None and (arrival not in ('pc','router') or self.pc or self.spot or t<self.cue):
-                raise ValueError('Invalid arrival for this test.')
-            if self.turn_times is not None and arrival=='pc':
-                raise ValueError('This walk ends at the router.')
-            actual=self.direction if arrival is None else 'up' if arrival=='pc' else 'down'
+            actual=self.direction
+            if arrival is not None:
+                if self.pc or self.spot or t<self.cue:
+                    raise ValueError('Invalid arrival for this test.')
+                if self.turn_times is not None:
+                    destination='door' if actual=='up' else 'router'
+                    if arrival!=destination:
+                        raise ValueError('Wrong endpoint for this turn walk.')
+                elif arrival in ('pc','router'):
+                    actual='up' if arrival=='pc' else 'down'
+                else:
+                    raise ValueError('Invalid arrival for this test.')
             if t>=self.deadline:
                 t,reason=self.deadline,('Completed' if self.pc or self.spot else 'Time limit')
             rows=[r for r in trace.rows if self.begin<=r[0]<=t]
@@ -143,9 +155,11 @@ class WalkSession:
                 data['comparison_method']=self.compare.method
                 data['adaptive_hit_types']=list(self.compare.hit_types)
             if self.turn_times is not None:
+                up=self.direction=='up'
                 data.update(schema='turn-walk-v1',label='turn-walk',label_source='manual-turns',
-                            turn_times=list(self.turn_times),turn_origin='cue-at-1',
-                            turn_units='seconds after cue at server receipt, turns 2 to 4, null if skipped')
+                            turn_times=list(self.turn_times),turn_origin='cue-at-router' if up else 'cue-at-1',
+                            turn_order=[4,3,2] if up else [2,3,4],
+                            turn_units='seconds after cue at server receipt, null if skipped')
                 data['gradual_method']=self.compare.passage.gradual_method
                 data['gradual_rise']=self.compare.gradual
                 data['first_short']=self.compare.first_short
@@ -158,7 +172,10 @@ class WalkSession:
         except OSError:
             self.error='Save failed. Check disk space and retry Stop.'
             raise ValueError(self.error)
-        if self.turn_times is not None:self.turn_report=self.pending['turn_report']
+        if self.turn_times is not None:
+            self.turn_report=self.pending['turn_report']
+            if self.turn_report['arrived']:
+                self.turn_comparison[self.turn_report['direction']]=comparison_row(self.turn_report)
         elif self.spot:self.coverage.add(self.pending['check'])
         elif self.compare:self.compare.add(self.pending)
         self.last=self.pending['result']

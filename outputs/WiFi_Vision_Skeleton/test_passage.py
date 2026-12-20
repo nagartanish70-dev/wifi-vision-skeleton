@@ -9,10 +9,85 @@ from pathlib import Path
 
 
 def sample(i):
-    return (i/10,-60,-61,-62+(i%2 if 200<=i<280 else 0),i,i)
+    return (i/10,-60,-61,-62+(4*(i%2) if 200<=i<280 else 0),i,i)
 
 
 class BurstTests(unittest.TestCase):
+    def test_fast_narrow_jitter_cannot_seed_a_stair_event(self):
+        for width in (1,2,3):
+            p=Passage()
+            warned=False
+            for i in range(450):
+                p.observe(i/10,-62+width*int(200<=i<280 and i%2),i)
+                warned |= p.rising or p.early_until is not None or p.gradual_at is not None
+            self.assertEqual(warned,width>=3)
+            self.assertEqual(p.count,int(width>=3))
+
+    def test_room_ceiling_and_gap(self):
+        p=Passage()
+        level=-60
+        for i in range(240):
+            # 16 changes in the last 80 samples, all in the second half.
+            if 200<=i<240 and i%5<2:
+                level=-124-level
+            p.observe(i/10,level,i)
+        self.assertEqual(p.rate,20)
+        self.assertFalse(p.supported)
+        self.assertIsNone(p.early_until)
+        p.observe(24,-124-level,240)
+        self.assertTrue(p.supported)
+        p.observe(26,level,241)
+        self.assertFalse(p.supported)
+        self.assertFalse(p.levels)
+
+    @staticmethod
+    def long_walk(end=375, changes=7, return_walk=False, gap=False):
+        # Ten samples per second. A long crest follows a quiet baseline.
+        p=Passage()
+        level=-60
+        hits=[]
+        for i in range(710):
+            if gap and 365<=i<375:
+                continue
+            if (200<=i<end and (i*changes)%10<changes) or (return_walk and 495<=i<575):
+                level=-124-level
+            p.observe(i/10,level,i)
+            if p.matched:
+                hits.append((i/10,p.late_hit,p.peak,p.settled))
+        return hits
+
+    def test_extended_crest_counts_once_and_requires_settling(self):
+        hits=self.long_walk()
+        self.assertEqual(len(hits),1)
+        _,late,peak,settled=hits[0]
+        self.assertTrue(late)
+        self.assertGreaterEqual(peak,.45)
+        self.assertLessEqual(settled,.20)
+        self.assertEqual(self.long_walk(changes=4),[])
+        self.assertEqual(self.long_walk(end=500),[])
+        self.assertEqual(self.long_walk(gap=True),[])
+
+    def test_late_hit_can_rearm_for_return_walk(self):
+        hits=self.long_walk(return_walk=True)
+        self.assertEqual([hit[1] for hit in hits],[True,False])
+        self.assertGreaterEqual(hits[1][0]-hits[0][0],16)
+        self.assertLess(hits[1][0]-hits[0][0],25)
+
+    def test_early_rearm_needs_both_late_confirmation_and_quiet(self):
+        p=Passage()
+        p.last_hit=10
+        p.late_hit=True
+        self.assertTrue(p.cooling(26))
+        p.quiet_at=18
+        self.assertTrue(p.cooling(25.9))
+        self.assertFalse(p.state(26)['cooling'])
+        p.late_hit=False
+        self.assertTrue(p.cooling(35))
+        self.assertFalse(p.cooling(35.1))
+        p.late_hit=True
+        p.reset()
+        self.assertTrue(p.cooling(26))
+
     def test_sequence_and_timeout(self):
         p=Passage()
         rising=False
@@ -73,6 +148,13 @@ class BurstTests(unittest.TestCase):
             self.assertEqual(saved['fresh'],live['fresh'])
             self.assertEqual(saved['lead'],round(20-data['passage_hits'][0],2))
             self.assertFalse(saved['rise_replay'])
+            # A recorded v2 hit must not be replaced by a new v3 estimate.
+            data['passage_method']='beacon-burst-v2'
+            old=dict(data,passage_hits=[19.4])
+            path.write_text(json.dumps(old))
+            historical=WalkSession(folder,refs).compare.recent[0]
+            self.assertFalse(historical['passage_replay'])
+            self.assertEqual(historical['passage'],[19.4])
             del data['passage_rise']
             path.write_text(json.dumps(data))
             recovered=WalkSession(folder,refs).compare.recent[0]
@@ -126,7 +208,7 @@ class BurstTests(unittest.TestCase):
         early=False
         for i in range(451):
             t=i/10
-            p.observe(t,-62+int(200<=i<224 and i%2),i)
+            p.observe(t,-62+4*int(200<=i<224 and i%2),i)
             early |= p.state(t)['early']
         self.assertTrue(early)
         self.assertFalse(p.state(t)['early'])
@@ -138,7 +220,7 @@ class BurstTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             c=WalkSession(folder,refs).compare
             for i in range(8):
-                record=dict(link='demo' if i<7 else 'other',method=Passage.method,
+                record=dict(link='demo' if i<7 else 'other',method='beacon-burst-v2' if i==6 else Passage.method,
                             observed_unix=i,duration=12+i,peak_rate=.46,during_test=False)
                 c.note_passage(record)
                 (Path(folder)/f'beacon-burst-{i}.json').write_text(json.dumps(record))
